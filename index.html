@@ -456,7 +456,7 @@ const SETTING_FIELDS = [
 
 function defaultSettings() {
   return { lembaga: "", npsn: "", alamat: "", kota: "", provinsi: "", telp: "", email: "", kepala: "", guru: "",
-           semester: "", tahun: "", fase: "Fondasi", tempat: "", batasS: 50, batasB: 50, bingkai: true, model: "klasik", logo2: "" };
+           semester: "", tahun: "", guruKelompok: "", fase: "Fondasi", tempat: "", batasS: 50, batasB: 50, bingkai: true, model: "klasik", logo2: "" };
 }
 function newChild() {
   return { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -870,6 +870,19 @@ function renderNilaiCounts() {
 
 /* ---------- tampilan: RAPOR ---------- */
 function kv(k, v) { return '<tr><td class="k">' + k + '</td><td class="cl">:</td><td>' + esc(v || "") + '</td></tr>'; }
+/* Guru per kelompok: satu baris per kelompok, format "A: Nama guru" */
+function kunciKel(s) { return String(s || "").toLowerCase().replace(/^\s*(kelompok|kelas)\s*/, "").replace(/\s+/g, ""); }
+function guruDari(c) {
+  const st = state.settings, kel = kunciKel(c.kelompok);
+  if (kel) {
+    const baris = String(st.guruKelompok || "").split(/\r?\n/);
+    for (const b of baris) {
+      const i = b.indexOf(":");
+      if (i > 0 && kunciKel(b.slice(0, i)) === kel && b.slice(i + 1).trim()) return b.slice(i + 1).trim();
+    }
+  }
+  return st.guru || "";
+}
 function paperHTML(c) {
   const st = state.settings, sec = dataRapor(c), n = sebut(c);
   const jk = c.jk === "L" ? "Laki-laki" : (c.jk === "P" ? "Perempuan" : "");
@@ -928,7 +941,7 @@ function paperHTML(c) {
     '<h4>REFLEKSI ORANG TUA</h4>' + Q.map((q, i) => '<p class="q">' + (i + 1) + '. ' + esc(q) + '</p><div class="dots"></div><div class="dots"></div><div class="dots"></div>').join("") +
     '<h4>KEHADIRAN</h4><div class="hadir"><div>Sakit<b>' + (c.sakit || 0) + '</b></div><div>Izin<b>' + (c.izin || 0) + '</b></div><div>Tanpa keterangan<b>' + (c.alpa || 0) + '</b></div></div>' +
     '<div class="sigs"><div><div class="role">&nbsp;<br>Orang tua / wali,</div><div class="sig"></div><span class="nm">&nbsp;</span></div>' +
-    '<div><div class="role">' + (esc(tglID_) || "&nbsp;") + '<br>Guru kelas' + (c.kelompok ? ' ' + esc(c.kelompok) : "") + ',</div><div class="sig"></div><span class="nm">' + esc(st.guru) + '</span></div>' +
+    '<div><div class="role">' + (esc(tglID_) || "&nbsp;") + '<br>Guru kelas' + (c.kelompok ? ' ' + esc(c.kelompok) : "") + ',</div><div class="sig"></div><span class="nm">' + esc(guruDari(c)) + '</span></div>' +
     '<div><div class="role">Mengetahui,<br>Kepala sekolah,</div><div class="sig"></div><span class="nm">' + esc(st.kepala) + '</span></div></div>');
 
   /* 6. Lampiran */
@@ -1015,6 +1028,8 @@ function renderAtur() {
     '<div class="field"><label for="s-' + k + '">' + label + '</label><input id="s-' + k + '" data-set="' + k + '" value="' + esc(st[k]) + '"></div>').join("");
   $("#atur-body").innerHTML = '<h2>Identitas lembaga dan rapor</h2>' +
     '<div class="stack">' + fields +
+    '<div class="field"><label for="s-guruKelompok">Guru per kelompok (opsional, satu baris per kelompok)</label><textarea id="s-guruKelompok" data-set="guruKelompok" placeholder="A: Rina Marlina, S.Pd&#10;B: Dewi Anggraini, S.Pd">' + esc(st.guruKelompok) + '</textarea>' +
+    '<p class="muted" style="margin-top:4px">Tulis kode kelompok seperti di data anak, lalu titik dua dan nama guru. Anak yang kelompoknya tidak tercantum memakai Nama guru kelas di atas.</p></div>' +
     '<div class="field"><label for="s-logo">Logo sekolah (gambar)</label><input id="s-logo" type="file" accept="image/*"></div>' +
     '<div class="grid2"><div class="field"><label for="s-batasS">Ambang kategori Sudah (%)</label><input id="s-batasS" type="number" data-set="batasS" value="' + st.batasS + '"></div>' +
     '<div class="field"><label for="s-batasB">Ambang kategori Belum (%)</label><input id="s-batasB" type="number" data-set="batasB" value="' + st.batasB + '"></div></div>' +
