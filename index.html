@@ -1,0 +1,1214 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Input rapor PAUD</title>
+<meta name="claude:search" content="Aplikasi untuk HP guru PAUD: isi data murid, nilai setiap indikator dengan tombol Sudah, Mulai, atau Belum, lalu cetak rapor lengkap format A4 ke PDF dengan narasi otomatis. Data bisa disinkronkan ke Google Drive agar dibuka di perangkat mana pun.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --fg: #1c2622;
+  --muted: #5d6a64;
+  --line: #d6dcd7;
+  --accent: #2c6e5b;
+  --accent-fg: #ffffff;
+  --sudah: #1f6f47;
+  --sudah-bg: #dcefe3;
+  --mulai: #7d5a00;
+  --mulai-bg: #faefcc;
+  --belum: #9a3232;
+  --belum-bg: #f6dfdf;
+  --warn-bg: #fff3d1;
+  --warn-fg: #5e4500;
+  --paper: #ffffff;
+  --paper-fg: #1c2622;
+  --paper-muted: #5d6a64;
+  --paper-line: #c9d1cb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111916;
+    --surface: #1a2420;
+    --fg: #e6eeea;
+    --muted: #a3b3ab;
+    --line: #2c3834;
+    --accent: #62b898;
+    --accent-fg: #0f1714;
+    --sudah: #8ad9ab;
+    --sudah-bg: #1d3a2b;
+    --mulai: #f2cd6e;
+    --mulai-bg: #3b3115;
+    --belum: #f29d9d;
+    --belum-bg: #3e2121;
+    --warn-bg: #3b3115;
+    --warn-fg: #f2d98f;
+    --paper: #ffffff;
+    --paper-fg: #1c2622;
+    --paper-muted: #5d6a64;
+    --paper-line: #c9d1cb;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111916;
+  --surface: #1a2420;
+  --fg: #e6eeea;
+  --muted: #a3b3ab;
+  --line: #2c3834;
+  --accent: #62b898;
+  --accent-fg: #0f1714;
+  --sudah: #8ad9ab;
+  --sudah-bg: #1d3a2b;
+  --mulai: #f2cd6e;
+  --mulai-bg: #3b3115;
+  --belum: #f29d9d;
+  --belum-bg: #3e2121;
+  --warn-bg: #3b3115;
+  --warn-fg: #f2d98f;
+  --paper: #ffffff;
+  --paper-fg: #1c2622;
+  --paper-muted: #5d6a64;
+  --paper-line: #c9d1cb;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 8px 110px;
+}
+header.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+header.top .wrap { padding-block: 12px; }
+header.top h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+header.top p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+h2 { font-size: 16px; margin: 18px 0 8px; font-weight: 700; }
+h3 { font-size: 14px; margin: 0; font-weight: 700; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.banner {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.btn.danger { color: var(--belum); border-color: var(--belum); background: var(--surface); }
+.btn.small { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+.btn:focus-visible, .lvl:focus-visible, .tab:focus-visible, .seg:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+input, select, textarea {
+  font: inherit;
+  font-size: 16px;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg);
+}
+textarea { min-height: 84px; resize: vertical; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.field { display: flex; flex-direction: column; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 380px) { .grid2 { grid-template-columns: 1fr; } }
+.child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.child .name { font-weight: 700; }
+.bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.bar > span { display: block; height: 100%; background: var(--accent); }
+.seg-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg {
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.25;
+}
+.seg[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 700; }
+.seg small { display: block; font-size: 11px; opacity: 0.85; }
+.ind { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.ind-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
+.code {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ind p.txt { font-size: 14.5px; margin-bottom: 10px; }
+.lvls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lvl {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lvl[aria-pressed="true"][data-lv="Sudah"] { background: var(--sudah-bg); color: var(--sudah); border-color: var(--sudah); }
+.lvl[aria-pressed="true"][data-lv="Mulai"] { background: var(--mulai-bg); color: var(--mulai); border-color: var(--mulai); }
+.lvl[aria-pressed="true"][data-lv="Belum"] { background: var(--belum-bg); color: var(--belum); border-color: var(--belum); }
+.tabs-nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 6;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabs-nav .inner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 600px;
+  margin: 0 auto;
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+.tab {
+  min-height: 52px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { color: var(--accent); }
+.tab .dot { display: block; font-size: 18px; line-height: 1; margin-bottom: 2px; }
+.empty { color: var(--muted); font-style: italic; font-size: 13px; }
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  background: var(--fg);
+  color: var(--bg);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  max-width: 90%;
+  z-index: 20;
+}
+details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.cnt { display: flex; align-items: center; gap: 8px; }
+.cnt .n { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cnt .btn { min-width: 44px; padding: 6px 0; }
+</style>
+
+<style>
+header.top{background:var(--accent);border-bottom:0}
+header.top h1,header.top p{color:var(--accent-fg)}
+</style>
+<style>
+.seg-wrap{grid-template-columns:repeat(2,1fr)}
+</style>
+<style>
+/* ===== Rapor: lembar A4 (pratinjau = hasil cetak) ===== */
+#print-root{position:absolute;left:-99999px;top:0;width:210mm;visibility:hidden;pointer-events:none}
+#paper-box{overflow:hidden}
+#paper-wrap{width:210mm;transform-origin:0 0}
+.paper{--c1:#2c6e5b;--c2:#7fb5a3;--c3:#b8932f;--tint:#eef5f1;width:210mm;display:flex;flex-direction:column;gap:14px;color:#1c2622;font-family:Georgia,"Times New Roman",serif;counter-reset:sec}
+.paper.pal-ornamen{--c2:#d6b45a;--tint:#faf5e6}
+.paper.pal-ceria{--c1:#2f8fe0;--c2:#ffca28;--c3:#ef5350;--tint:#eaf4fd}
+.pg{position:relative;box-sizing:border-box;width:210mm;height:297mm;flex:none;background:#fff;font-size:13px;line-height:1.5;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.28)}
+.pg .in{position:absolute;inset:16mm 18mm;display:flex;flex-direction:column;overflow:hidden}
+.pg h3,.pg h4,.pg p{margin:0}
+.paper .empty{color:#777}
+
+/* bingkai */
+.framed .pg::before{content:"";position:absolute;inset:7mm;pointer-events:none}
+.f-klasik .pg::before{border:3px double var(--c1)}
+.f-ornamen .pg::before{border:4px solid var(--c1);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px var(--c3);background:radial-gradient(circle at 12px 12px,var(--c3) 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,var(--c3) 4px,transparent 5px),radial-gradient(circle at 12px calc(100% - 12px),var(--c3) 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),var(--c3) 4px,transparent 5px)}
+.f-ceria .pg::before{border:8px solid;border-image:repeating-linear-gradient(45deg,#ef5350 0 10px,#ffca28 10px 20px,#66bb6a 20px 30px,#42a5f5 30px 40px) 8}
+
+/* sampul */
+.pg.cover::before{display:none!important}
+.cover .wv{position:absolute;left:0;top:0;width:100%;height:62mm;display:block}
+.cover .wv.bot{top:auto;bottom:0;height:34mm;transform:scaleY(-1)}
+.cover .dc{position:absolute;border-radius:50%;background:var(--c3)}
+.cover .d1{width:7mm;height:7mm;left:16mm;top:44mm}
+.cover .d2{width:10mm;height:10mm;right:16mm;top:20mm;background:#fff;opacity:.85}
+.cover .d3{width:6mm;height:6mm;left:22mm;bottom:14mm;background:#fff;opacity:.9}
+.cover .d4{width:9mm;height:9mm;right:20mm;bottom:24mm}
+.pal-ceria .cover .d1{background:#66bb6a}
+.pal-ceria .cover .d4{background:#ffca28}
+.cover .lgs{position:absolute;top:9mm;left:0;right:0;display:flex;justify-content:center;gap:8mm}
+.cover .lg{width:31mm;height:31mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1mm 3mm rgba(0,0,0,.25)}
+.cover .lg img{width:23mm;height:23mm;object-fit:contain}
+.cover .in{inset:70mm 18mm 40mm;align-items:center;justify-content:space-between;text-align:center}
+.cv-small{letter-spacing:.45em;font-size:.95em;font-weight:700;color:var(--c1);padding-left:.45em}
+.cv-title{font-size:1.9em;font-weight:700;line-height:1.25;letter-spacing:.04em;margin:.15em 0 0}
+.cv-orn{display:flex;align-items:center;gap:3mm;width:72mm;margin:.7em auto 0}
+.cv-orn::before,.cv-orn::after{content:"";flex:1;height:1.5px;background:var(--c3)}
+.cv-orn i{width:2.6mm;height:2.6mm;background:var(--c3);transform:rotate(45deg)}
+.cv-pill{display:inline-block;background:var(--c1);color:#fff;padding:.45em 1.7em;border-radius:99px;font-size:1.05em;font-weight:700;letter-spacing:.05em}
+.cv-card{width:132mm;box-sizing:border-box;border:1.5px solid var(--c1);border-radius:6mm;background:var(--tint);padding:6mm 8mm;display:flex;flex-direction:column;align-items:center;gap:1.4mm;box-shadow:0 0 0 1.5mm #fff,0 0 0 2.5mm var(--c3)}
+.cv-av{width:36mm;height:36mm;border-radius:50%;overflow:hidden;border:1.2mm solid var(--c1);box-shadow:0 0 0 1.2mm #fff,0 0 0 1.9mm var(--c3);background:var(--c1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.4em;font-weight:700;margin-bottom:2mm}
+.cv-av img{width:100%;height:100%;object-fit:cover;display:block}
+.cv-lbl{font-size:.82em;letter-spacing:.14em;color:#555}
+.cv-nama{font-size:1.6em;font-weight:700;line-height:1.2;text-transform:uppercase}
+.cv-meta{font-size:.98em;color:#333}
+.cv-sch{display:flex;flex-direction:column;gap:.5mm;font-size:.95em;line-height:1.4}
+.cv-sch b{font-size:1.2em;letter-spacing:.04em}
+.cv-sch span{color:#444}
+
+/* halaman isi */
+.jud{text-align:center;font-size:1.3em;line-height:1.4;letter-spacing:.06em;color:var(--c1);margin-bottom:6mm!important}
+.jud::after{content:"";display:block;width:36mm;height:2px;background:var(--c3);margin:2.5mm auto 0}
+.logos{display:flex;justify-content:center;gap:8mm;margin-bottom:6mm}
+.logos img{width:28mm;height:28mm;object-fit:contain}
+table.id{width:100%;border-collapse:collapse}
+table.id td{padding:2.4mm 1.5mm;border-bottom:1px solid #d9e0db;vertical-align:top}
+table.id td.k{width:40%;white-space:pre;color:#444}
+table.id td.cl{width:5mm;text-align:center}
+table.id.roomy td{padding:4.3mm 1.5mm}
+table.id.xl td{padding:4.6mm 1.5mm}
+.diri{display:flex;gap:6mm;align-items:flex-start}
+.diri table{flex:1}
+.foto{width:30mm;height:40mm;flex:none;border:1px solid #888;display:flex;align-items:center;justify-content:center;color:#889;font-size:.85em;overflow:hidden;margin-top:2mm}
+.foto img{width:100%;height:100%;object-fit:cover}
+.ttd1{margin-top:auto;align-self:flex-end;width:64mm;text-align:center}
+.sig{height:22mm}
+.nm{display:inline-block;min-width:80%;font-weight:700;border-top:1px solid #1c2622;padding-top:1mm}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;background:var(--tint);border:1px solid #cfd9d3;border-radius:2mm;padding:2.5mm 4mm;font-size:.95em}
+.pg h4{counter-increment:sec;margin:4.5mm 0 1.8mm;padding:1.2mm 3mm;background:var(--tint);border-left:1.6mm solid var(--c1);font-size:.95em;letter-spacing:.03em;break-after:avoid}
+.pg h4::before{content:counter(sec,upper-alpha) ". "}
+.pg h4.plain{counter-increment:none}
+.pg h4.plain::before{content:""}
+.par{text-align:justify;hyphens:auto}
+table.tumbuh{width:100%;border-collapse:collapse;text-align:center;font-size:.95em}
+table.tumbuh th,table.tumbuh td{border:1px solid #9aa8a0;padding:1.4mm 2mm}
+table.tumbuh th{background:var(--tint)}
+.hadir{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;text-align:center;font-size:.95em}
+.hadir div{border:1px solid #9aa8a0;border-radius:2mm;padding:2.5mm;background:var(--tint)}
+.hadir b{display:block;font-size:1.7em;line-height:1.3;color:var(--c1)}
+.q{margin-top:3.5mm!important}
+.role{min-height:2.9em}
+.dots{height:8.5mm;border-bottom:1px dotted #333}
+.sigs{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;text-align:center}
+.muted2{font-size:.85em;color:#555;margin-bottom:2mm!important}
+table.pindah{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9em;margin-bottom:5mm}
+table.pindah th,table.pindah td{border:1px solid #444;padding:2mm;vertical-align:top}
+table.pindah th{background:var(--tint)}
+table.pindah td{height:62mm}
+.ctr{text-align:center}
+.lamp{flex:1;margin-top:2mm;border:1.5px dashed #8a968f;border-radius:3mm}
+
+/* cetak A4 tanpa margin: tiap .pg = satu lembar */
+@page{size:A4;margin:0}
+@media print{
+:root{padding:0!important}
+html,body{margin:0!important;padding:0!important;background:#fff!important}
+body>*:not(#print-root){display:none!important}
+#print-root{position:static!important;left:auto!important;width:auto!important;visibility:visible!important;pointer-events:auto}
+#print-root .paper{display:block;width:210mm}
+#print-root .pg{box-shadow:none;height:296.4mm;break-after:page;page-break-after:always;break-inside:avoid}
+#print-root .paper:last-child .pg:last-child{break-after:auto;page-break-after:auto}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2c6e5b">
+<header class="top">
+  <div class="wrap">
+    <h1>Input rapor PAUD</h1>
+    <p id="subhead">Isi data anak, nilai indikator, lalu salin narasi rapor.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- ANAK -->
+  <section data-view="anak" id="v-anak">
+    <div id="anak-body"></div>
+  </section>
+
+  <!-- NILAI -->
+  <section data-view="nilai" id="v-nilai" hidden>
+    <div id="nilai-body"></div>
+  </section>
+
+  <!-- RAPOR -->
+  <section data-view="rapor" id="v-rapor" hidden>
+    <div id="rapor-body"></div>
+  </section>
+
+  <!-- ATUR -->
+  <section data-view="atur" id="v-atur" hidden>
+    <div id="atur-body"></div>
+  </section>
+</main>
+
+<nav class="tabs-nav" aria-label="Menu utama">
+  <div class="inner">
+    <button class="tab" data-tab="anak" aria-selected="true">Anak</button>
+    <button class="tab" data-tab="nilai" aria-selected="false">Nilai</button>
+    <button class="tab" data-tab="rapor" aria-selected="false">Rapor</button>
+    <button class="tab" data-tab="atur" aria-selected="false">Atur</button>
+  </div>
+</nav>
+
+<div id="print-root"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+const ASPEK = [{"key": "A", "short": "Agama", "judul": "NILAI AGAMA DAN BUDI PEKERTI", "list": ["Mempraktikkan nilai dan kewajiban ajaran agamanya", "Mengenal Tuhan melalui ciptaan-Nya, kegiatan ibadah, tempat-tempat ibadah dan kitab suci", "Memperingati hari besar agama", "Mensyukuri, menyayangi dan melestarikan ciptaan Tuhan", "Mengenal keberagaman agama dan sikap menghargai kepercayaan orang lain", "Menghargai diri sendiri, orang lain dan lingkungan sekitar sebagai rasa syukur kepada Tuhan", "Menghargai toleransi sesama agama", "Menunjukkan perilaku baik sesuai ajaran agama", "Mampu mengucap dua kalimat syahadat dengan jelas", "Mengenal asmaul husna", "Memiliki sikap sabar, ikhlas, dan tawakal untuk kedamaian hati", "Mengenal huruf hijaiyah", "Mampu memberikan contoh teladan yang baik", "Memiliki kepedulian yang tinggi terhadap satu sama lain", "Menanamkan pada anak nilai sosial agar anak gemar bersedekah", "Memiliki sikap lemah lembut", "Mengenalkan anak sikap jangan suka berdusta", "Menunjukkan ketakwaan dengan belajar mengaji dan menghafal surah pendek", "Menunjukkan sikap tolong menolong", "Mengenalkan anak dari segi moral dan budi pekerti (akhlak)"]}, {"key": "J", "short": "Jati diri", "judul": "JATI DIRI", "list": ["Memiliki sikap positif dan berpartisipasi aktif dalam menjaga kebersihan, kesehatan dan keselamatan diri", "Menunjukkan perasaan bangga terhadap identitas keluarganya", "Bangga dengan latar belakang budaya dan jati dirinya sebagai anak Indonesia", "Mengenal budaya daerah (rumah adat, pakaian daerah, tari daerah, alat musik tradisional, bahasa dan permainan daerah)", "Menunjukkan perilaku gotong royong", "Memperingati hari besar nasional", "Memiliki sikap keinginan untuk mencoba atau terlibat dalam berbagai aktivitas di lingkungan sekitar", "Mengenal kebiasaan yang baik dan buruk bagi kesehatan", "Memiliki sikap menjaga dan merawat kebersihan lingkungan sekitar", "Memiliki sikap empati", "Mengekspresikan emosi yang dirasakannya", "Memiliki semangat juang dalam belajar dan berkegiatan", "Memiliki sikap menjaga kebersihan diri", "Mengetahui situasi yang membahayakan diri sendiri", "Memiliki sikap berbagi dengan teman atau orang lain", "Mengenal kemampuan yang dikuasai", "Mampu memahami konteks sosial", "Memiliki sikap jujur dan sopan kepada keluarga, sekolah, masyarakat, negara, dan dunia", "Mampu menyebutkan dan mendeskripsikan ciri-ciri fisik yang dimilikinya", "Memiliki rasa peka atau peduli pada lingkungan sekitar"]}, {"key": "L", "short": "Literasi & sains", "judul": "DASAR LITERASI, MATEMATIKA, SAINS, TEKNOLOGI, REKAYASA DAN SENI", "list": ["Mampu berkomunikasi dengan baik", "Menumbuhkan budaya literasi", "Melakukan observasi, eksplorasi, dan eksperimen", "Memiliki sikap peduli dan tanggung jawab dalam pemeliharaan alam, lingkungan fisik dan sosial", "Menemukan solusi kreatif dalam pemecahan masalah", "Mampu bekerja sama dengan teman saat beraktivitas bersama orang lain", "Mengekspresikan imajinasinya menjadi karya menggunakan material alam di sekitarnya", "Mengenal teknologi pemanfaatan lahan sempit", "Mampu memberikan ide atau gagasan dalam konteks yang baru", "Mengenal berbagai aktivitas seni", "Melakukan aktivitas yang mengembangkan kreativitas dan imajinasi melalui sebuah karya", "Memiliki sikap menghargai satu sama lain dalam menilai suatu objek", "Menunjukkan apresiasi dalam memberikan penilaian", "Memiliki sikap adil dan bijaksana dalam memecahkan masalah", "Melakukan praktik pengukuran sederhana di lingkungan", "Mengenal konsep dan simbol bilangan", "Mengenal arah dan posisi benda yang ada di sekitarnya", "Mampu memilah informasi dari hasil analisa dan menggunakannya untuk menghasilkan karya secara mandiri maupun berkelompok", "Berpartisipasi aktif mengeksplorasi dan menganalisa informasi yang ada di lingkungan sekitarnya", "Berpartisipasi aktif dalam melakukan eksperimen menggunakan alat dan bahan yang ada di lingkungan"]}];
+const OPEN = {"0": {"Sudah": "Dalam aspek nilai agama dan budi pekerti, {nama} menunjukkan perkembangan yang baik.", "Mulai": "Dalam aspek nilai agama dan budi pekerti, {nama} sedang berkembang dan terus dibimbing.", "Belum": "Dalam aspek nilai agama dan budi pekerti, {nama} masih memerlukan banyak pendampingan."}, "1": {"Sudah": "Dalam aspek jati diri, {nama} menunjukkan perkembangan yang baik.", "Mulai": "Dalam aspek jati diri, {nama} sedang berkembang dan mulai menunjukkan kemajuan.", "Belum": "Dalam aspek jati diri, {nama} masih perlu didorong untuk berkembang."}, "2": {"Sudah": "Dalam aspek literasi, matematika, sains, teknologi, rekayasa, dan seni, {nama} menunjukkan kemampuan yang baik.", "Mulai": "Dalam aspek literasi, matematika, sains, teknologi, rekayasa, dan seni, {nama} sedang berkembang.", "Belum": "Dalam aspek literasi, matematika, sains, teknologi, rekayasa, dan seni, {nama} masih memerlukan bimbingan yang lebih intensif."}};
+const SARAN = {"0": {"Sudah": "Di rumah, ajak {nama} terus membiasakan doa dan ibadah harian bersama keluarga.", "Mulai": "Di rumah, ajak {nama} mengulang doa dan hafalan harian secara rutin dalam suasana santai.", "Belum": "Di rumah, dampingi {nama} mengulang doa harian sedikit demi sedikit tanpa paksaan."}, "1": {"Sudah": "Di rumah, beri kesempatan {nama} bercerita dan mencoba hal baru bersama keluarga.", "Mulai": "Di rumah, ajak {nama} bermain peran dan berlatih bekerja sama dengan anggota keluarga.", "Belum": "Di rumah, berikan contoh dan pujian atas usaha {nama}, sekecil apa pun."}, "2": {"Sudah": "Di rumah, tantang {nama} dengan permainan angka, membaca bersama, atau percobaan sains sederhana.", "Mulai": "Di rumah, ajak {nama} membaca buku cerita dan mengenal huruf serta angka dari benda di sekitar.", "Belum": "Di rumah, lakukan kegiatan belajar singkat dan menyenangkan, misalnya menghitung benda atau menunjuk huruf, selama 5-10 menit."}};
+const TPL = {"Sudah": ["Ia sudah {indikator}.", "Ia telah berhasil {indikator}."], "Mulai": ["Ia mulai {indikator}.", "Ia sudah mulai {indikator}."], "Belum": ["Ia masih perlu bimbingan untuk {indikator}.", "Ia perlu terus dilatih untuk {indikator}."]};
+
+
+ASPEK.push({ key: "P", short: "Projek P5", judul: "PROJEK PENGUATAN PROFIL PELAJAR PANCASILA", list: [
+ "Mengikuti kegiatan projek dengan sikap berdoa dan berperilaku baik",
+ "Mengenal dan menghargai budaya serta perbedaan teman",
+ "Bekerja sama dan saling membantu dengan teman dalam kegiatan projek",
+ "Menyelesaikan tugas projek dengan mandiri",
+ "Menunjukkan rasa ingin tahu dengan bertanya dan mengamati saat kegiatan projek",
+ "Menghasilkan karya kreatif dalam kegiatan projek",
+ "Bersyukur dan menyayangi ciptaan Tuhan selama kegiatan projek",
+ "Bangga mengenal pakaian dan budaya daerahnya sendiri",
+ "Berbagi alat dan bahan serta bergiliran dengan teman",
+ "Merapikan alat dan bahan sendiri setelah kegiatan projek",
+ "Menyampaikan pendapat atau alasan atas pilihan dan karyanya",
+ "Mengungkapkan ide baru dalam membuat karya"] });
+OPEN["3"] = { Sudah: "Pada projek {tema}, {nama} menunjukkan perkembangan yang sangat baik dan terlibat dengan antusias.",
+ Mulai: "Pada projek {tema}, {nama} mulai menunjukkan perkembangan dan terus dibimbing.",
+ Belum: "Pada projek {tema}, {nama} masih memerlukan pendampingan agar dapat terlibat lebih aktif." };
+SARAN["3"] = { Sudah: "Di rumah, beri {nama} kesempatan membantu pekerjaan sederhana dan berkarya bersama keluarga.",
+ Mulai: "Di rumah, ajak {nama} bekerja sama dalam kegiatan keluarga dan berikan pujian atas usahanya.",
+ Belum: "Di rumah, dampingi {nama} melakukan kegiatan sederhana bersama keluarga dengan sabar dan tanpa paksaan." };
+const BLN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function tglID(s) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ""); return m ? (+m[3]) + " " + BLN[+m[2] - 1] + " " + m[1] : (s || ""); }
+let pendingFoto = null;
+const GIZI = ["", "Gizi baik / normal", "Gizi kurang", "Gizi buruk", "Berisiko gizi lebih", "Gizi lebih", "Obesitas"];
+const STATTB = ["", "Normal", "Pendek", "Sangat pendek", "Tinggi"];
+function optHTML(arr, v) { return arr.map(o => '<option value="' + esc(o) + '"' + (o === v ? " selected" : "") + '>' + (o || "-") + '</option>').join(""); }
+
+const STORE = "rapor-paud-v1";
+const LV = ["Sudah", "Mulai", "Belum"];
+const SETTING_FIELDS = [
+  ["lembaga", "Nama lembaga"], ["npsn", "NPSN"], ["alamat", "Alamat"], ["kota", "Kota / kabupaten"],
+  ["provinsi", "Provinsi"], ["telp", "Telepon"], ["kelurahan", "Kelurahan / desa"], ["kecamatan", "Kecamatan"], ["kodepos", "Kode pos"], ["website", "Website"], ["email", "Email"], ["tema", "Tema projek P5 semester ini (mis. Hari Kartini)"], ["kepala", "Nama kepala sekolah"],
+  ["guru", "Nama guru kelas"], ["semester", "Semester (mis. Genap)"], ["tahun", "Tahun ajaran (mis. 2026/2027)"],
+  ["fase", "Fase"], ["tempat", "Tempat dan tanggal rapor (mis. Kota, 20 Juni 2027)"]
+];
+
+function defaultSettings() {
+  return { lembaga: "", npsn: "", alamat: "", kota: "", provinsi: "", telp: "", email: "", kepala: "", guru: "",
+           semester: "", tahun: "", fase: "Fondasi", tempat: "", batasS: 50, batasB: 50, bingkai: true, model: "klasik", logo2: "" };
+}
+function newChild() {
+  return { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+           nis: "", nisn: "", tempat: "", agama: "Islam", anakke: "", ayah: "", ibu: "", pkjAyah: "", pkjIbu: "", alamatOrtu: "", foto: "", nama: "", panggilan: "", kelompok: "", jk: "", tgl: "", ortu: "", tinggi: "", berat: "",
+           nilai: {}, gizi: "", statTB: "", edit: {}, p5: "", catatan: "", sakit: 0, izin: 0, alpa: 0 };
+}
+function normalizeState(d) {
+  const settings = Object.assign(defaultSettings(), (d && d.settings) || {});
+  const children = Array.isArray(d && d.children) ? d.children.map(c => Object.assign(newChild(), c, { nilai: (c && c.nilai) || {} })) : [];
+  return { settings: settings, children: children, deleted: (d && d.deleted) || {}, supd: (d && d.supd) || 0, sh: (d && d.sh) || "" };
+}
+
+let storeOK = true;
+let state = loadState();
+let view = "anak";
+let editId = null;      // null = daftar, "new" = tambah, id = ubah
+let selNilai = null;
+let selAsp = 0;
+let filtMinggu = "all";
+let selRapor = null;
+
+let _xl = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  if (_xl) return _xl;
+  _xl = new Promise((ok, no) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload = ok; sc.onerror = () => { _xl = null; no(new Error("xlsx")); };
+    document.head.appendChild(sc);
+  });
+  return _xl;
+}
+async function importXlsx(file) {
+  try { await loadXLSX(); } catch (e) { toast("Gagal memuat pembaca Excel. Periksa koneksi internet."); return; }
+  const wb = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+  const norm = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  const key = s => norm(s).toLowerCase();
+  const rows = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: "" }) : [];
+  const ymd = d => {
+    if (d instanceof Date && !isNaN(d)) return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const t = norm(d), m1 = /^(\d{4})-(\d\d)-(\d\d)/.exec(t), m2 = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(t);
+    return m1 ? m1[0] : (m2 ? m2[3] + "-" + m2[2].padStart(2, "0") + "-" + m2[1].padStart(2, "0") : "");
+  };
+  const by = {}; state.children.forEach(c => { by[key(c.nama)] = c; });
+  let baru = 0, nilai = 0;
+  const get = (nama, kel) => {
+    let c = by[key(nama)];
+    if (!c) { c = newChild(); c.nama = norm(nama); state.children.push(c); by[key(nama)] = c; baru++; }
+    if (kel && !c.kelompok) c.kelompok = norm(kel);
+    return c;
+  };
+  rows("Master Data Siswa").forEach(r => {
+    if (!norm(r["Nama Lengkap"])) return;
+    const c = get(r["Nama Lengkap"], r["Kelompok"]);
+    if (norm(r["NIS"])) c.nis = norm(r["NIS"]);
+    if (ymd(r["Tanggal Lahir"])) c.tgl = ymd(r["Tanggal Lahir"]);
+    if (norm(r["Nama Orang Tua"])) c.ortu = norm(r["Nama Orang Tua"]);
+  });
+  const nm_ = wb.SheetNames.filter(n => /^\d{4}\s*-\s*\d{4}$/.test(n)).sort().reverse()[0] || "Master Data Penilaian";
+  const pick = s => { const t = key(s); return t.indexOf("sudah") >= 0 ? "Sudah" : t.indexOf("mulai") >= 0 ? "Mulai" : t.indexOf("belum") >= 0 ? "Belum" : ""; };
+  rows(nm_).forEach(r => {
+    const nama = norm(r["Nama Anak"]), mg = parseInt(r["Minggu Ke"], 10), kat = key(r["Kategori Penilaian"]), v = pick(r["Nilai (Belum/Mulai/Sudah Muncul)"]);
+    const ai = ASPEK.findIndex(a => key(a.judul) === kat);
+    if (!nama || !v || ai < 0 || !(mg >= 1 && mg <= ASPEK[ai].list.length)) return;
+    get(nama, r["Kelompok"]).nilai[ASPEK[ai].key + mg] = v; nilai++;
+  });
+  rows("Master Data Guru").forEach(r => {
+    const n = norm(r["Nama Guru"]), j = key(r["Jabatan"]);
+    if (!n || /^nama /i.test(n)) return;
+    if (j.indexOf("kepala") >= 0) state.settings.kepala = n; else if (!state.settings.guru) state.settings.guru = n;
+  });
+  const ab = {};
+  rows("Absensi Siswa Harian").forEach(r => {
+    const n = key(r["Nama"]), s = key(r["Status"]);
+    if (!n || !by[n]) return;
+    const o = ab[n] = ab[n] || { sakit: 0, izin: 0, alpa: 0 };
+    if (s.indexOf("sakit") >= 0) o.sakit++; else if (s.indexOf("izin") >= 0) o.izin++; else if (/alpa|alfa|tanpa/.test(s)) o.alpa++;
+  });
+  Object.keys(ab).forEach(n => Object.assign(by[n], ab[n]));
+  saveState(); renderAtur();
+  toast("Impor selesai: " + state.children.length + " anak (" + baru + " baru), " + nilai + " nilai dari lembar " + nm_ + ".");
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch (e) { storeOK = false; }
+  return normalizeState({});
+}
+const SYNC_KEY = "rapor-paud-sync";
+let sync = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+let syncTimer = null, syncBusy = false;
+(function () { /* tautan sambung otomatis: ...#s=... dari menu Atur */
+  try {
+    const m = /[#&]s=([^&]+)/.exec(location.hash);
+    if (!m) return;
+    const j = JSON.parse(decodeURIComponent(atob(m[1])));
+    if (j && j.url && j.kode) { sync = { url: j.url, kode: j.kode }; localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); }
+    history.replaceState(null, "", location.pathname + location.search);
+  } catch (e) {}
+})();
+function saveSyncCfg() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) {} showBanner(); }
+function setSyncStatus(m) { sync.status = m; saveSyncCfg(); const el = document.getElementById("sy-status"); if (el) el.textContent = m; }
+function hash(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h) + ":" + str.length; }
+function stamp() {
+  state.children.forEach(c => { const r = Object.assign({}, c); delete r.upd; delete r._h; const h = hash(JSON.stringify(r)); if (c._h !== h) { c._h = h; c.upd = Date.now(); } });
+  const sh = hash(JSON.stringify(state.settings));
+  if (state.sh !== sh) { state.sh = sh; state.supd = Date.now(); }
+}
+function persist() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); storeOK = true; } catch (e) { storeOK = false; }
+  showBanner();
+}
+function saveState() { stamp(); persist(); scheduleSync(); }
+function scheduleSync() { if (!sync.url || !sync.kode) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => doSync(false), 4000); }
+function mergeState(a, b) {
+  const del = {};
+  [a.deleted || {}, b.deleted || {}].forEach(d => Object.keys(d).forEach(k => { del[k] = Math.max(del[k] || 0, d[k]); }));
+  const map = {};
+  (b.children || []).concat(a.children || []).forEach(c => { const o = map[c.id]; if (!o || (c.upd || 0) > (o.upd || 0)) map[c.id] = c; });
+  Object.keys(del).forEach(id => { if (map[id] && (map[id].upd || 0) < del[id]) delete map[id]; });
+  const useB = (b.supd || 0) > (a.supd || 0) && b.settings;
+  return { settings: useB ? b.settings : a.settings, supd: Math.max(a.supd || 0, b.supd || 0), sh: useB ? b.sh : a.sh, deleted: del,
+    children: Object.keys(map).map(k => map[k]) };
+}
+async function callServer(body) {
+  const r = await fetch(sync.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ kode: sync.kode }, body)) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function renderView() { if (view === "anak") renderAnak(); else if (view === "nilai") renderNilai(); else if (view === "rapor") renderRapor(); else if (view === "atur") renderAtur(); }
+async function doSync(manual) {
+  if (!sync.url || !sync.kode || syncBusy) return;
+  syncBusy = true; setSyncStatus("Menyinkronkan...");
+  try {
+    stamp();
+    const before = JSON.stringify(state.children.map(c => [c.id, c.upd]));
+    const remote = (await callServer({ aksi: "tarik" })).data || {};
+    const merged = normalizeState(mergeState(state, remote));
+    merged.deleted = Object.assign({}, merged.deleted); merged.supd = state.supd; merged.sh = state.sh;
+    const m2 = mergeState(state, remote); merged.supd = m2.supd; merged.sh = m2.sh; merged.deleted = m2.deleted;
+    state = merged; persist();
+    await callServer({ aksi: "dorong", data: state });
+    const after = JSON.stringify(state.children.map(c => [c.id, c.upd]));
+    setSyncStatus("Tersinkron " + new Date().toLocaleTimeString("id-ID") + " (" + state.children.length + " anak).");
+    if (before !== after && editId === null) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+    if (manual) toast("Sinkronisasi berhasil.");
+  } catch (e) {
+    setSyncStatus("Gagal: " + (e.message || "tidak bisa terhubung") + ". Data tetap aman di perangkat ini.");
+    if (manual) toast("Sinkronisasi gagal. Periksa alamat server, kode akses, dan internet.");
+  } finally { syncBusy = false; }
+}
+function showBanner() {
+  const b = document.getElementById("banner");
+  if (!storeOK) { b.hidden = false; b.textContent = "Data tidak bisa disimpan di browser ini. Pakai Salin cadangan di menu Atur sebelum menutup halaman."; return; }
+  if (!(sync.url && sync.kode)) { b.hidden = false; b.textContent = "Data baru tersimpan di perangkat ini. Hubungkan server di menu Atur supaya data bisa dibuka di perangkat mana pun."; return; }
+  b.hidden = true;
+}
+
+const $ = s => document.querySelector(s);
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function sebut(c) { return (c.panggilan || "").trim() || (c.nama || "").trim().split(/\s+/)[0] || ""; }
+function nm(c) { return (c.panggilan || "").trim() || (c.nama || "").trim(); }
+function childIdx(id) { return state.children.findIndex(c => c.id === id); }
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; }, 2600);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+function confirmTwice(btn, fn) {
+  if (btn.dataset.armed === "1") { btn.dataset.armed = ""; fn(); return; }
+  const old = btn.textContent;
+  btn.dataset.armed = "1";
+  btn.textContent = "Ketuk lagi untuk konfirmasi";
+  setTimeout(() => { if (btn.dataset.armed === "1") { btn.dataset.armed = ""; btn.textContent = old; } }, 4000);
+}
+
+/* ---------- logika penilaian & narasi (sama dengan workbook) ---------- */
+const IND = [];
+let TOT = 0;
+ASPEK.forEach((a, ai) => a.list.forEach((t, i) => IND.push({ code: a.key + (i + 1), ai: ai, i: i, minggu: i + 1, text: t })));
+
+TOT = IND.length;
+function frasa(t) {
+  const x = t.indexOf("Mampu ") === 0 ? t.slice(6) : t;
+  return x.charAt(0).toLowerCase() + x.slice(1);
+}
+function hitung(c, ai) {
+  const a = ASPEK[ai];
+  let s = 0, m = 0, b = 0, pS = 0, pM = 0, pB = 0;
+  a.list.forEach((t, i) => {
+    const v = (c.nilai || {})[a.key + (i + 1)];
+    if (v === "Sudah") { s++; if (!pS) pS = i + 1; }
+    else if (v === "Mulai") { m++; if (!pM) pM = i + 1; }
+    else if (v === "Belum") { b++; if (!pB) pB = i + 1; }
+  });
+  return { s: s, m: m, b: b, terisi: s + m + b, pS: pS, pM: pM, pB: pB };
+}
+function kategori(h) {
+  const st = state.settings;
+  if (h.terisi === 0) return "";
+  if (h.s / h.terisi * 100 >= st.batasS) return "Sudah";
+  if (h.b / h.terisi * 100 >= st.batasB) return "Belum";
+  return "Mulai";
+}
+function gabung(a) { return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " dan " + a[a.length - 1]; }
+function paragrafAspek(c, k, ai) {
+  const h = hitung(c, ai);
+  const kat = kategori(h);
+  if (!kat) return { paragraf: "", kat: "", h: h };
+  const name = sebut(c), st = state.settings, v = (k % 2 === 0) ? 0 : 1;
+  const sub = s => s.split("{nama}").join(name).split("{tema}").join(st.tema || "semester ini");
+  const a = ASPEK[ai], S = [], M = [], B = [];
+  a.list.forEach((t, i) => {
+    const x = (c.nilai || {})[a.key + (i + 1)];
+    if (x === "Sudah") S.push(frasa(t)); else if (x === "Mulai") M.push(frasa(t)); else if (x === "Belum") B.push(frasa(t));
+  });
+  const parts = [sub(OPEN[ai][kat])];
+  if (S.length) parts.push(["Ia sudah ", "Ia telah berhasil "][v] + gabung(S.slice(0, 2)) + ".");
+  if (S.length) parts.push("Capaian ini dicatat guru melalui pengamatan harian selama semester ini.");
+  if (M.length) parts.push(["Ia mulai ", "Ia sudah mulai "][v] + gabung(M.slice(0, 2)) + ".");
+  if (B.length) parts.push(["Ia masih perlu bimbingan untuk ", "Ia perlu terus dilatih untuk "][v] + gabung(B.slice(0, 2)) + ".");
+  if (B.length || M.length) parts.push("Rencana guru: menstimulasi " + name + " melalui kegiatan bermain dan pembiasaan harian untuk " + (B.length ? B[0] : M[0]) + ".");
+  parts.push(sub(SARAN[ai][kat]));
+  if (ai === 3 && c.p5) parts.push(c.p5);
+  return { paragraf: parts.join(" "), kat: kat, h: h };
+}
+function totalTerisi(c) {
+  return ASPEK.map((_, i) => i).reduce((n, ai) => n + hitung(c, ai).terisi, 0);
+}
+function dataRapor(c) {
+  const k = childIdx(c.id) + 1;
+  return ASPEK.map((a, ai) => Object.assign({ judul: a.judul }, paragrafAspek(c, k, ai)));
+}
+
+/* ---------- tampilan: ANAK ---------- */
+function renderAnak() {
+  const body = $("#anak-body");
+  if (editId !== null) { body.innerHTML = formAnakHTML(); return; }
+  let html = '<div class="row" style="justify-content:space-between;margin-top:6px">' +
+    '<h2 style="margin:6px 0">Daftar anak (' + state.children.length + ')</h2>' +
+    '<button class="btn primary" data-act="tambah">+ Tambah anak</button></div>';
+  if (!state.children.length) {
+    html += '<div class="card stack" style="margin-top:12px"><p>Belum ada data anak.</p>' +
+      '<p class="muted">Tekan <b>Tambah anak</b>, isi NIS dan nama, lalu simpan. Setelah itu anak bisa dinilai di menu Nilai.</p></div>';
+  } else {
+    html += '<div class="stack" style="margin-top:8px">' + state.children.map(c => {
+      const t = totalTerisi(c);
+      const pct = Math.round(t / TOT * 100);
+      return '<button class="child" data-act="ubah" data-id="' + esc(c.id) + '">' +
+        '<div class="grow"><div class="name">' + esc(nm(c) || "(tanpa nama)") + '</div>' +
+        '<div class="muted">NIS ' + esc(c.nis) + (c.kelompok ? " · Kelompok " + esc(c.kelompok) : "") + '</div>' +
+        '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="muted" style="font-size:12px;margin-top:3px">Nilai terisi ' + t + ' dari ' + TOT + '</div></div>' +
+        '<span aria-hidden="true" style="color:var(--muted)">&rsaquo;</span></button>';
+    }).join("") + '</div>';
+  }
+  body.innerHTML = html;
+}
+function cntHTML(name, label, val) {
+  return '<div class="field"><label>' + label + '</label><div class="cnt">' +
+    '<button type="button" class="btn small" data-act="cnt" data-f="' + name + '" data-d="-1">&minus;</button>' +
+    '<span class="n" id="n-' + name + '">' + (val || 0) + '</span>' +
+    '<button type="button" class="btn small" data-act="cnt" data-f="' + name + '" data-d="1">+</button>' +
+    '<input type="hidden" id="f-' + name + '" value="' + (val || 0) + '"></div></div>';
+}
+function formAnakHTML() {
+  const isNew = editId === "new";
+  const c = isNew ? newChild() : (state.children.find(x => x.id === editId) || newChild());
+  const jkOpt = [["", "-"], ["L", "Laki-laki"], ["P", "Perempuan"]].map(o =>
+    '<option value="' + o[0] + '"' + (c.jk === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("");
+  return '<div class="row" style="justify-content:space-between;margin-top:6px"><h2 style="margin:6px 0">' +
+    (isNew ? "Tambah anak" : "Ubah data anak") + '</h2></div>' +
+    '<div class="stack" style="margin-top:8px">' +
+    '<div class="grid2"><div class="field"><label for="f-nis">NIS *</label><input id="f-nis" inputmode="numeric" value="' + esc(c.nis) + '"></div>' +
+    '<div class="field"><label for="f-kelompok">Kelompok</label><input id="f-kelompok" value="' + esc(c.kelompok) + '" placeholder="mis. A"></div></div>' +
+    '<div class="field"><label for="f-nama">Nama lengkap *</label><input id="f-nama" value="' + esc(c.nama) + '"></div>' +
+    '<div class="field"><label for="f-panggilan">Nama panggilan (dipakai di narasi)</label><input id="f-panggilan" value="' + esc(c.panggilan) + '"></div>' +
+    '<div class="grid2"><div class="field"><label for="f-jk">Jenis kelamin</label><select id="f-jk">' + jkOpt + '</select></div>' +
+    '<div class="field"><label for="f-tgl">Tanggal lahir</label><input id="f-tgl" type="date" value="' + esc(c.tgl) + '"></div></div>' +
+    '<div class="grid2"><div class="field"><label for="f-nisn">NISN</label><input id="f-nisn" inputmode="numeric" value="' + esc(c.nisn) + '"></div>' +
+    '<div class="field"><label for="f-anakke">Anak ke</label><input id="f-anakke" inputmode="numeric" value="' + esc(c.anakke) + '"></div></div>' +
+    '<div class="grid2"><div class="field"><label for="f-tempat">Tempat lahir</label><input id="f-tempat" value="' + esc(c.tempat) + '"></div>' +
+    '<div class="field"><label for="f-agama">Agama</label><input id="f-agama" value="' + esc(c.agama) + '"></div></div>' +
+    '<div class="grid2"><div class="field"><label for="f-ayah">Nama ayah</label><input id="f-ayah" value="' + esc(c.ayah) + '"></div>' +
+    '<div class="field"><label for="f-ibu">Nama ibu</label><input id="f-ibu" value="' + esc(c.ibu) + '"></div></div>' +
+    '<div class="grid2"><div class="field"><label for="f-pkjAyah">Pekerjaan ayah</label><input id="f-pkjAyah" value="' + esc(c.pkjAyah) + '"></div>' +
+    '<div class="field"><label for="f-pkjIbu">Pekerjaan ibu</label><input id="f-pkjIbu" value="' + esc(c.pkjIbu) + '"></div></div>' +
+    '<div class="field"><label for="f-alamatOrtu">Alamat orang tua / wali</label><textarea id="f-alamatOrtu">' + esc(c.alamatOrtu) + '</textarea></div>' +
+    '<div class="field"><label for="f-foto">Foto anak (untuk halaman data diri)</label><input id="f-foto" type="file" accept="image/*">' +
+    '<img id="foto-prev" alt="" style="max-width:90px;margin-top:6px;display:' + (c.foto ? "block" : "none") + '" src="' + (c.foto ? esc(c.foto) : "") + '"></div>' +
+    '<div class="grid2"><div class="field"><label for="f-tinggi">Tinggi badan (cm)</label><input id="f-tinggi" inputmode="decimal" value="' + esc(c.tinggi) + '"></div>' +
+    '<div class="field"><label for="f-berat">Berat badan (kg)</label><input id="f-berat" inputmode="decimal" value="' + esc(c.berat) + '"></div></div>' +
+    '<div class="grid2"><div class="field"><label for="f-gizi">Status gizi (Permenkes No. 2/2020)</label><select id="f-gizi">' + optHTML(GIZI, c.gizi) + '</select></div><div class="field"><label for="f-stattb">Status tinggi badan</label><select id="f-stattb">' + optHTML(STATTB, c.statTB) + '</select></div></div>' +
+    '<div><label>Kehadiran semester ini</label><div class="grid2" style="grid-template-columns:1fr 1fr 1fr">' +
+    cntHTML("sakit", "Sakit", c.sakit) + cntHTML("izin", "Izin", c.izin) + cntHTML("alpa", "Alpa", c.alpa) + '</div></div>' +
+    '<div class="field"><label for="f-p5">Catatan Projek P5 / hari besar (opsional)</label><textarea id="f-p5">' + esc(c.p5) + '</textarea></div>' +
+    '<div class="field"><label for="f-catatan">Catatan guru (opsional)</label><textarea id="f-catatan">' + esc(c.catatan) + '</textarea></div>' +
+    '<p id="form-err" class="muted" style="color:var(--belum);min-height:18px"></p>' +
+    '<div class="row"><button class="btn primary grow" data-act="simpan-anak">Simpan</button>' +
+    '<button class="btn grow" data-act="batal-anak">Batal</button></div>' +
+    (isNew ? "" : '<button class="btn danger" data-act="hapus-anak" data-id="' + esc(c.id) + '">Hapus anak ini</button>') +
+    '</div>';
+}
+function simpanAnak() {
+  const v = id => ($("#" + id) ? $("#" + id).value.trim() : "");
+  const nis = v("f-nis"), nama = v("f-nama");
+  const err = $("#form-err");
+  if (!nis) { err.textContent = "NIS wajib diisi."; return; }
+  if (!nama) { err.textContent = "Nama lengkap wajib diisi."; return; }
+  const dup = state.children.find(x => x.nis === nis && x.id !== editId);
+  if (dup) { err.textContent = "NIS ini sudah dipakai oleh " + (nm(dup) || "anak lain") + "."; return; }
+  const data = {
+    nis: nis, nama: nama, panggilan: v("f-panggilan"), kelompok: v("f-kelompok"), jk: v("f-jk"),
+    tgl: v("f-tgl"), tempat: v("f-tempat"), agama: v("f-agama"), anakke: v("f-anakke"), nisn: v("f-nisn"), ayah: v("f-ayah"), ibu: v("f-ibu"), pkjAyah: v("f-pkjAyah"), pkjIbu: v("f-pkjIbu"), alamatOrtu: $("#f-alamatOrtu").value.trim(),
+    foto: pendingFoto !== null ? pendingFoto : (editId === "new" ? "" : ((state.children.find(x => x.id === editId) || {}).foto || "")), tinggi: v("f-tinggi"), berat: v("f-berat"),
+    sakit: parseInt(v("f-sakit"), 10) || 0, izin: parseInt(v("f-izin"), 10) || 0, alpa: parseInt(v("f-alpa"), 10) || 0,
+    gizi: v("f-gizi"), statTB: v("f-stattb"), p5: $("#f-p5").value, catatan: $("#f-catatan").value
+  };
+  if (editId === "new") {
+    const c = newChild(); Object.assign(c, data); state.children.push(c);
+    selNilai = c.id;
+  } else {
+    const c = state.children.find(x => x.id === editId);
+    if (c) Object.assign(c, data);
+  }
+  editId = null;
+  saveState();
+  toast("Data anak tersimpan.");
+  renderAnak();
+}
+
+/* ---------- tampilan: NILAI ---------- */
+function renderNilai() {
+  const body = $("#nilai-body");
+  if (!state.children.length) {
+    body.innerHTML = '<h2>Input nilai</h2><div class="card"><p>Belum ada anak. Tambah dulu di menu Anak.</p></div>';
+    return;
+  }
+  if (!state.children.find(c => c.id === selNilai)) selNilai = state.children[0].id;
+  const c = state.children.find(x => x.id === selNilai);
+  const opts = state.children.map(x => '<option value="' + esc(x.id) + '"' + (x.id === c.id ? " selected" : "") + '>' +
+    esc(nm(x) || "(tanpa nama)") + ' (' + esc(x.nis) + ')</option>').join("");
+  let html = '<h2>Input nilai</h2>' +
+    '<div class="field"><label for="n-child">Pilih anak</label><select id="n-child">' + opts + '</select></div>' +
+    '<p class="muted" id="n-total" style="margin-top:8px"></p>' +
+    '<div class="seg-wrap" style="margin-top:12px" id="n-asp">' +
+    ASPEK.map((a, ai) => '<button class="seg" data-act="asp" data-ai="' + ai + '" aria-pressed="' + (ai === selAsp) + '">' +
+      esc(a.short) + '<small id="n-asp-' + ai + '"></small></button>').join("") +
+    '</div>' +
+    '<div class="field" style="margin-top:12px"><label for="n-minggu">Tampilkan</label><select id="n-minggu">' +
+    '<option value="all"' + (filtMinggu === "all" ? " selected" : "") + '>Semua indikator</option>' +
+    Array.from({ length: 20 }, (_, i) => '<option value="' + (i + 1) + '"' + (String(filtMinggu) === String(i + 1) ? " selected" : "") + '>Jadwal minggu ' + (i + 1) + '</option>').join("") +
+    '</select></div>' +
+    '<div class="stack" style="margin-top:12px" id="n-list"></div>' +
+    '<details class="card" style="margin-top:14px"><summary>Catatan P5 dan catatan guru</summary>' +
+    '<div class="stack" style="margin-top:8px">' +
+    '<div class="field"><label for="n-p5">Catatan P5 / hari besar</label><textarea id="n-p5">' + esc(c.p5) + '</textarea></div>' +
+    '<div class="field"><label for="n-catatan">Catatan guru</label><textarea id="n-catatan">' + esc(c.catatan) + '</textarea></div>' +
+    '</div></details>' +
+    '<div style="margin-top:14px"><button class="btn primary" style="width:100%" data-act="ke-rapor">Lihat rapor anak ini</button></div>';
+  body.innerHTML = html;
+  renderNilaiList();
+  renderNilaiCounts();
+}
+function renderNilaiList() {
+  const c = state.children.find(x => x.id === selNilai);
+  if (!c) return;
+  const a = ASPEK[selAsp];
+  const items = IND.filter(x => x.ai === selAsp && (filtMinggu === "all" || String(x.minggu) === String(filtMinggu)));
+  const list = $("#n-list");
+  if (!items.length) { list.innerHTML = '<p class="empty">Tidak ada indikator untuk minggu ini.</p>'; return; }
+  list.innerHTML = items.map(x => {
+    const v = (c.nilai || {})[x.code];
+    return '<div class="ind" data-code="' + x.code + '">' +
+      '<div class="ind-head"><span class="code">' + x.code + '</span><span class="code">Jadwal minggu ' + x.minggu + '</span></div>' +
+      '<p class="txt">' + esc(x.text) + '</p>' +
+      '<div class="lvls">' + LV.map(lv => '<button class="lvl" data-act="nilai" data-code="' + x.code + '" data-lv="' + lv + '" aria-pressed="' + (v === lv) + '">' + lv + '</button>').join("") +
+      '</div></div>';
+  }).join("");
+}
+function renderNilaiCounts() {
+  const c = state.children.find(x => x.id === selNilai);
+  if (!c) return;
+  const t = totalTerisi(c);
+  const tot = $("#n-total");
+  if (tot) tot.textContent = "Sudah terisi " + t + " dari " + TOT + " indikator.";
+  ASPEK.forEach((a, ai) => {
+    const el = $("#n-asp-" + ai);
+    if (el) el.textContent = hitung(c, ai).terisi + " dari " + a.list.length;
+  });
+}
+
+/* ---------- tampilan: RAPOR ---------- */
+function kv(k, v) { return '<tr><td class="k">' + k + '</td><td class="cl">:</td><td>' + esc(v || "") + '</td></tr>'; }
+function paperHTML(c) {
+  const st = state.settings, sec = dataRapor(c), n = sebut(c);
+  const jk = c.jk === "L" ? "Laki-laki" : (c.jk === "P" ? "Perempuan" : "");
+  const U = s => esc(String(s || "").toUpperCase());
+  const logoList = [[st.logo2, "Tut Wuri Handayani"], [st.logo, "Logo sekolah"]].filter(l => l[0]);
+  const logoImgs = logoList.map(l => '<img src="' + esc(l[0]) + '" alt="' + l[1] + '">').join("");
+  const logoBulat = logoList.map(l => '<span class="lg"><img src="' + esc(l[0]) + '" alt="' + l[1] + '"></span>').join("");
+  const alamatGab = [st.alamat, st.kelurahan, st.kecamatan, st.kota, st.provinsi].filter(Boolean).join(", ");
+  const page = (inner) => '<section class="pg"><div class="in">' + inner + '</div></section>';
+  const gelombang = '<svg class="wv" viewBox="0 0 210 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H210V38C176 60 140 28 104 42C68 56 34 36 0 50Z" style="fill:var(--c2);opacity:.55"/><path d="M0 0H210V28C172 50 138 18 100 32C64 46 30 28 0 40Z" style="fill:var(--c1)"/></svg>';
+  const tglID_ = st.tempat || "";
+
+  /* 1. Sampul */
+  const avatar = c.foto ? '<img src="' + esc(c.foto) + '" alt="Foto anak">' : esc((c.nama || "?").trim().charAt(0).toUpperCase());
+  const cover = '<section class="pg cover">' + gelombang + gelombang.replace('class="wv"', 'class="wv bot"') +
+    '<i class="dc d1"></i><i class="dc d2"></i><i class="dc d3"></i><i class="dc d4"></i>' +
+    '<div class="lgs">' + logoBulat + '</div>' +
+    '<div class="in">' +
+    '<div><div class="cv-small">LAPORAN</div><div class="cv-title">ASESMEN CAPAIAN<br>PEMBELAJARAN<br>ANAK DIDIK</div><div class="cv-orn"><i></i></div></div>' +
+    '<div class="cv-pill">' + esc([st.semester ? "Semester " + st.semester : "", st.tahun ? "Tahun Ajaran " + st.tahun : ""].filter(Boolean).join("  •  ") || "Tahun Ajaran") + '</div>' +
+    '<div class="cv-card"><div class="cv-av">' + avatar + '</div><div class="cv-lbl">NAMA ANAK DIDIK</div><div class="cv-nama">' + esc(c.nama || "") + '</div>' +
+    '<div class="cv-meta">NIS / NISN : ' + esc([c.nis, c.nisn].filter(Boolean).join(" / ") || "-") + '</div>' +
+    (c.kelompok ? '<div class="cv-meta">Kelompok ' + esc(c.kelompok) + '</div>' : "") + '</div>' +
+    '<div class="cv-sch"><b>' + U(st.lembaga) + '</b>' + (st.npsn ? '<span>NPSN : ' + esc(st.npsn) + '</span>' : "") + (alamatGab ? '<span>' + esc(alamatGab) + '</span>' : "") + '</div>' +
+    '</div></section>';
+
+  /* 2. Identitas satuan */
+  const satuan = page((logoImgs ? '<div class="logos">' + logoImgs + '</div>' : "") + '<h3 class="jud">IDENTITAS SATUAN PAUD</h3><table class="id roomy xl">' +
+    kv("1. Nama lembaga", st.lembaga) + kv("2. NPSN", st.npsn) + kv("3. Alamat", st.alamat) + kv("    Kelurahan / desa", st.kelurahan) + kv("    Kode pos", st.kodepos) +
+    kv("    Kecamatan", st.kecamatan) + kv("    Kabupaten / Kota", st.kota) + kv("    Provinsi", st.provinsi) +
+    kv("4. Telepon / HP", st.telp) + kv("5. Website", st.website || "-") + kv("6. Email", st.email) + '</table>');
+
+  /* 3. Data diri */
+  const ttdKepsek = '<div class="ttd1">' + esc(tglID_) + '<br>Kepala sekolah,<div class="sig"></div><span class="nm">' + esc(st.kepala) + '</span></div>';
+  const diri = page('<h3 class="jud">DATA DIRI ANAK</h3><div class="diri"><table class="id roomy">' +
+    kv("1. Nama anak didik", c.nama) + kv("    Nama panggilan", c.panggilan) + kv("2. NISN / NIS", [c.nisn, c.nis].filter(Boolean).join(" / ")) +
+    kv("3. Jenis kelamin", jk) + kv("4. Tempat, tanggal lahir", (c.tempat ? c.tempat + ", " : "") + tglID(c.tgl)) + kv("5. Agama", c.agama) + kv("6. Anak ke", c.anakke) +
+    kv("7. Nama ayah", c.ayah || c.ortu) + kv("    Nama ibu", c.ibu) + kv("8. Pekerjaan ayah", c.pkjAyah) + kv("    Pekerjaan ibu", c.pkjIbu) +
+    kv("9. Alamat orang tua / wali", c.alamatOrtu) + '</table>' +
+    '<div class="foto">' + (c.foto ? '<img src="' + esc(c.foto) + '" alt="Foto anak">' : "Foto 3x4") + '</div></div>' + ttdKepsek);
+
+  /* 4. Laporan capaian */
+  const secs = sec.map((s, i) => { const tx = (c.edit && c.edit[i]) || s.paragraf; return '<h4>' + esc(s.judul) + '</h4><p class="par">' + (tx ? esc(tx) : '<span class="empty">Belum ada penilaian.</span>') + '</p>'; }).join("");
+  const tumbuh = '<h4>PERTUMBUHAN ANAK</h4><table class="tumbuh"><tr><th>Tinggi badan</th><th>Berat badan</th><th>Status gizi</th><th>Status tinggi badan</th></tr><tr><td>' +
+    (c.tinggi ? esc(c.tinggi) + ' cm' : "-") + '</td><td>' + (c.berat ? esc(c.berat) + ' kg' : "-") + '</td><td>' + esc(c.gizi || "-") + '</td><td>' + esc(c.statTB || "-") + '</td></tr></table>';
+  const lap = page('<h3 class="jud">LAPORAN CAPAIAN PEMBELAJARAN<br>' + U(st.lembaga) + '<br>TAHUN AJARAN ' + esc(st.tahun) + '</h3>' +
+    '<div class="info"><div>Nama: <b>' + esc(c.nama) + '</b></div><div>Semester: <b>' + esc(st.semester) + '</b></div>' +
+    '<div>Kelas: <b>' + esc(c.kelompok) + '</b></div><div>Tinggi badan: <b>' + (c.tinggi ? esc(c.tinggi) + ' cm' : "-") + '</b></div>' +
+    '<div>Fase: <b>' + esc(st.fase) + '</b></div><div>Berat badan: <b>' + (c.berat ? esc(c.berat) + ' kg' : "-") + '</b></div></div>' +
+    secs);
+
+  /* 5. Refleksi, kehadiran, tanda tangan */
+  const Q = ["Apa yang Bapak/Ibu amati sudah berkembang pada diri " + n + "?", "Apa saja yang masih perlu dikembangkan pada diri " + n + "?", "Langkah-langkah apa yang dapat Bapak/Ibu lakukan untuk membantu " + n + " mengembangkan hal tersebut?"];
+  const refleksi = page('<h3 class="jud">PERTUMBUHAN, REFLEKSI ORANG TUA<br>DAN KEHADIRAN</h3>' + tumbuh +
+    (c.catatan ? '<h4>CATATAN GURU</h4><p class="par">' + esc(c.catatan) + '</p>' : "") +
+    '<h4>REFLEKSI ORANG TUA</h4>' + Q.map((q, i) => '<p class="q">' + (i + 1) + '. ' + esc(q) + '</p><div class="dots"></div><div class="dots"></div><div class="dots"></div>').join("") +
+    '<h4>KEHADIRAN</h4><div class="hadir"><div>Sakit<b>' + (c.sakit || 0) + '</b></div><div>Izin<b>' + (c.izin || 0) + '</b></div><div>Tanpa keterangan<b>' + (c.alpa || 0) + '</b></div></div>' +
+    '<div class="sigs"><div><div class="role">&nbsp;<br>Orang tua / wali,</div><div class="sig"></div><span class="nm">&nbsp;</span></div>' +
+    '<div><div class="role">' + (esc(tglID_) || "&nbsp;") + '<br>Guru kelas' + (c.kelompok ? ' ' + esc(c.kelompok) : "") + ',</div><div class="sig"></div><span class="nm">' + esc(st.guru) + '</span></div>' +
+    '<div><div class="role">Mengetahui,<br>Kepala sekolah,</div><div class="sig"></div><span class="nm">' + esc(st.kepala) + '</span></div></div>');
+
+  /* 6. Lampiran */
+  const lamp = page('<h3 class="jud">LAMPIRAN PORTOFOLIO</h3><p class="muted2">Hasil karya dan dokumentasi kegiatan ' + esc(n) + ' selama semester ini.</p><div class="lamp"></div>');
+
+  /* 7. Keterangan pindah */
+  const tb = (jud, ket, kolom3) => '<h4 class="plain">' + jud + '</h4><p class="muted2">' + ket + '</p><table class="pindah"><colgroup><col style="width:16%"><col style="width:24%"><col style="width:28%"><col style="width:32%"></colgroup><tr><th>Tanggal</th><th>' + kolom3[0] + '</th><th>' + kolom3[1] + '</th><th>Tanda tangan Kepala TK, stempel dan tanda tangan orang tua</th></tr><tr><td></td><td></td><td></td><td class="ctr"><br>Kepala TK,<br><br><br>( ................ )<br><br>Orang tua / wali<br><br><br>( ................ )</td></tr></table>';
+  const pindah = page('<h3 class="jud">KETERANGAN PINDAH TK</h3><p style="margin-bottom:3mm">Nama anak didik: <b>' + esc(c.nama) + '</b></p>' +
+    tb("KELUAR", "Diisi oleh TK lama (asal)", ["Kelompok yang ditinggalkan", "Sebab-sebab keluar dan atas permintaan (tertulis) dari"]) +
+    tb("MASUK", "Diisi oleh TK baru (tujuan)", ["Diterima di kelompok", "Keterangan"]));
+
+  const kelas = "paper pal-" + (st.model && st.model !== "none" ? st.model : "klasik") + ((st.bingkai !== false && st.model !== "none") ? " framed f-" + (st.model || "klasik") : "");
+  return '<div class="' + kelas + '" id="paper" lang="id">' + cover + satuan + diri + lap + refleksi + lamp + pindah + '</div>';
+}
+
+/* Perkecil huruf per lembar bila isinya melebihi halaman, agar tidak terpotong */
+function fitPages(root) {
+  if (!root) return;
+  root.querySelectorAll(".pg").forEach(pg => {
+    const inn = pg.querySelector(".in");
+    if (!inn) return;
+    let fs = 13;
+    pg.style.fontSize = fs + "px";
+    while (inn.scrollHeight > inn.clientHeight + 1 && fs > 8.5) { fs -= 0.25; pg.style.fontSize = fs + "px"; }
+  });
+}
+/* Skala pratinjau agar lebar lembar A4 pas dengan layar */
+function zoomPaper() {
+  const w = $("#paper-wrap"), b = $("#paper-box");
+  if (!w || !b) return;
+  const k = Math.min(1, b.clientWidth / (210 / 25.4 * 96));
+  w.style.zoom = k;
+}
+window.addEventListener("resize", zoomPaper);
+
+function renderRapor() {
+  const body = $("#rapor-body");
+  if (!state.children.length) {
+    body.innerHTML = '<h2>Rapor</h2><div class="card"><p>Belum ada anak.</p></div>';
+    $("#print-root").innerHTML = "";
+    return;
+  }
+  if (!state.children.find(c => c.id === selRapor)) selRapor = state.children[0].id;
+  const c = state.children.find(x => x.id === selRapor);
+  const opts = state.children.map(x => '<option value="' + esc(x.id) + '"' + (x.id === c.id ? " selected" : "") + '>' +
+    esc(nm(x) || "(tanpa nama)") + ' (' + esc(x.nis) + ')</option>').join("");
+  const sec = dataRapor(c);
+  body.innerHTML = '<h2>Rapor</h2>' +
+    '<div class="field"><label for="r-child">Pilih anak</label><select id="r-child">' + opts + '</select></div>' +
+    '<div class="row" style="margin:12px 0"><button class="btn primary grow" data-act="cetak">Cetak / Simpan PDF</button><button class="btn grow" data-act="cetak-semua">Cetak semua anak</button><button class="btn grow" data-act="salin-rapor">Salin narasi</button></div>' +
+    '<details class="card" style="margin-bottom:12px"><summary>Edit narasi (opsional)</summary><div class="stack" style="margin-top:8px">' +
+    sec.map((s, i) => '<div class="field"><label for="r-edit-' + i + '">' + esc(s.judul) + '</label><textarea id="r-edit-' + i + '" data-ed="' + i + '" style="min-height:150px">' + esc((c.edit && c.edit[i]) || s.paragraf) + '</textarea></div>').join("") +
+    '<button class="btn small" data-act="reset-edit">Kembalikan semua narasi ke otomatis</button></div></details>' +
+    '<p class="muted">Pratinjau 7 lembar A4: sampul, identitas satuan, data diri, capaian, refleksi dan kehadiran, lampiran, keterangan pindah. Tekan Cetak, pilih Simpan sebagai PDF, ukuran A4, margin Tidak ada.</p>' +
+    '<div id="paper-box" style="margin-top:12px"><div id="paper-wrap">' + paperHTML(c) + '</div></div>';
+  const p = $("#paper");
+  fitPages(p);
+  $("#print-root").innerHTML = p.outerHTML.split(' id="paper"').join("");
+  zoomPaper();
+}
+function teksRapor(c) {
+  const st = state.settings;
+  const sec = dataRapor(c);
+  const jk = c.jk === "L" ? "Laki-laki" : (c.jk === "P" ? "Perempuan" : "");
+  const L = [];
+  if (st.lembaga) L.push(st.lembaga);
+  L.push("LAPORAN CAPAIAN PEMBELAJARAN");
+  L.push("TAHUN AJARAN " + st.tahun + " | SEMESTER " + (st.semester || "").toUpperCase());
+  L.push("");
+  L.push("Nama: " + c.nama + " (" + (nm(c)) + ")");
+  L.push("NIS: " + c.nis + " | Kelompok: " + c.kelompok + " | " + jk);
+  L.push("");
+  sec.forEach(s => { L.push(s.judul); L.push(s.paragraf || "Belum ada penilaian."); L.push(""); });
+  L.push("PROJEK PENGUATAN PROFIL PELAJAR PANCASILA"); L.push(c.p5 || "-"); L.push("");
+  L.push("CATATAN GURU"); L.push(c.catatan || "-"); L.push("");
+  L.push("TINGKAT KEHADIRAN: Sakit " + (c.sakit || 0) + ", Izin " + (c.izin || 0) + ", Alpa " + (c.alpa || 0));
+  return L.join("\n");
+}
+
+/* ---------- tampilan: ATUR ---------- */
+function renderAtur() {
+  const st = state.settings;
+  const fields = SETTING_FIELDS.map(([k, label]) =>
+    '<div class="field"><label for="s-' + k + '">' + label + '</label><input id="s-' + k + '" data-set="' + k + '" value="' + esc(st[k]) + '"></div>').join("");
+  $("#atur-body").innerHTML = '<h2>Identitas lembaga dan rapor</h2>' +
+    '<div class="stack">' + fields +
+    '<div class="field"><label for="s-logo">Logo sekolah (gambar)</label><input id="s-logo" type="file" accept="image/*"></div>' +
+    '<div class="grid2"><div class="field"><label for="s-batasS">Ambang kategori Sudah (%)</label><input id="s-batasS" type="number" data-set="batasS" value="' + st.batasS + '"></div>' +
+    '<div class="field"><label for="s-batasB">Ambang kategori Belum (%)</label><input id="s-batasB" type="number" data-set="batasB" value="' + st.batasB + '"></div></div>' +
+    '<p class="muted">Kategori aspek adalah Sudah jika persentase indikator Sudah mencapai ambang, Belum jika persentase Belum mencapai ambang, dan Mulai jika tidak keduanya.</p>' +
+    '</div>' +
+    '<h2>Sinkronisasi server (data bersama guru)</h2><div class="card stack"><p class="muted">Hubungkan ke server Google Apps Script (file Code.gs, langkah pemasangan ada di README) agar data tersimpan di Google Drive dan bisa dibuka di HP, tablet, atau laptop mana pun.</p>' +
+    '<div class="field"><label for="sy-url">Alamat server (URL Web App)</label><input id="sy-url" value="' + esc(sync.url || "") + '" placeholder="https://script.google.com/macros/s/.../exec"></div>' +
+    '<div class="field"><label for="sy-kode">Kode akses</label><input id="sy-kode" type="password" value="' + esc(sync.kode || "") + '"></div>' +
+    '<button class="btn primary" data-act="sync-simpan">Simpan dan sinkronkan</button><button class="btn" data-act="sync-now">Sinkronkan sekarang</button>' +
+    '<button class="btn" data-act="sync-link">Salin tautan untuk perangkat lain</button><button class="btn danger" data-act="sync-putus">Putuskan sambungan</button><p class="muted" id="sy-status">' + esc(sync.status || "Belum tersambung.") + '</p></div>' +
+    '<h2>Impor dari Excel</h2><div class="card stack"><p class="muted">Pilih file Excel data master (lembar Master Data Siswa, Master Data Guru, Absensi Siswa Harian, dan lembar nilai tahun ajaran). File dibaca di perangkat ini dan tidak diunggah ke mana pun. Anak dengan nama yang sama akan diperbarui, bukan digandakan.</p>' +
+    '<div class="field"><label for="imp-xlsx">File Excel (.xlsx)</label><input id="imp-xlsx" type="file" accept=".xlsx,.xls"></div></div>' +
+    '<h2>Tampilan cetak</h2><div class="card stack">' +
+    '<div class="field"><label for="s-logo2">Logo Tut Wuri Handayani (gambar resmi)</label><input id="s-logo2" type="file" accept="image/*"></div>' +
+    '<div class="field"><label for="s-model">Model bingkai rapor</label><select id="s-model" data-set="model">' + [["klasik", "Klasik (hijau ganda)"], ["ornamen", "Ornamen (hijau dan emas)"], ["ceria", "Ceria (warna-warni untuk anak)"], ["none", "Tanpa bingkai"]].map(o => '<option value="' + o[0] + '"' + ((st.model || "klasik") === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div></div>' +
+    '<h2>Cadangan data</h2>' +
+    '<div class="card stack"><p>Jika sinkronisasi server aktif, data juga tersimpan di server. Tanpa server, data hanya ada di browser ini dan hilang bila data browser dihapus. Salin cadangan sesekali.</p>' +
+    '<button class="btn primary" data-act="salin-data">Salin semua data (cadangan)</button>' +
+    '<div class="field"><label for="cadangan">Tempel cadangan di sini untuk memulihkan</label><textarea id="cadangan" placeholder="Tempel teks cadangan yang sudah disalin"></textarea></div>' +
+    '<button class="btn" data-act="pulihkan">Pulihkan dari cadangan</button>' +
+    '</div>' +
+    '<h2>Hapus semua data</h2>' +
+    '<div class="card stack"><p class="muted">Menghapus semua data anak dan nilai dari browser ini. Tindakan ini tidak bisa dibatalkan.</p>' +
+    '<button class="btn danger" data-act="hapus-semua">Hapus semua data</button></div>' +
+    '<p class="muted" style="margin-top:14px">Jumlah anak tersimpan: ' + state.children.length + '</p>';
+}
+
+/* ---------- navigasi & render ---------- */
+function setView(v) {
+  view = v;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === v)));
+  document.querySelectorAll("[data-view]").forEach(s => { s.hidden = s.dataset.view !== v; });
+  if (v === "anak") renderAnak();
+  if (v === "nilai") renderNilai();
+  if (v === "rapor") renderRapor();
+  if (v === "atur") renderAtur();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("click", async e => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab) { editId = null; setView(tab.dataset.tab); return; }
+  const t = e.target.closest("[data-act]");
+  if (!t) return;
+  const act = t.dataset.act;
+  if (act === "tambah") { pendingFoto = null; editId = "new"; renderAnak(); return; }
+  if (act === "ubah") { pendingFoto = null; editId = t.dataset.id; renderAnak(); window.scrollTo(0, 0); return; }
+  if (act === "batal-anak") { editId = null; renderAnak(); return; }
+  if (act === "simpan-anak") { simpanAnak(); return; }
+  if (act === "hapus-anak") {
+    confirmTwice(t, () => {
+      state.children = state.children.filter(c => c.id !== t.dataset.id); state.deleted = state.deleted || {}; state.deleted[t.dataset.id] = Date.now();
+      editId = null; saveState(); renderAnak(); toast("Anak dihapus.");
+    });
+    return;
+  }
+  if (act === "cnt") {
+    const f = t.dataset.f;
+    const inp = $("#f-" + f);
+    const n = Math.max(0, (parseInt(inp.value, 10) || 0) + parseInt(t.dataset.d, 10));
+    inp.value = n; $("#n-" + f).textContent = n;
+    return;
+  }
+  if (act === "asp") { selAsp = parseInt(t.dataset.ai, 10); renderNilai(); return; }
+  if (act === "nilai") {
+    const c = state.children.find(x => x.id === selNilai);
+    if (!c) return;
+    c.nilai = c.nilai || {};
+    const lv = t.dataset.lv;
+    if (c.nilai[t.dataset.code] === lv) delete c.nilai[t.dataset.code];
+    else c.nilai[t.dataset.code] = lv;
+    saveState();
+    const group = t.parentElement.querySelectorAll(".lvl");
+    group.forEach(b => b.setAttribute("aria-pressed", String(c.nilai[t.dataset.code] === b.dataset.lv)));
+    renderNilaiCounts();
+    return;
+  }
+  if (act === "ke-rapor") { selRapor = selNilai; setView("rapor"); document.querySelector("#v-rapor").scrollIntoView(); return; }
+  if (act === "cetak" || act === "cetak-semua") {
+    const root = $("#print-root"), keep = selRapor;
+    if (act === "cetak-semua") {
+      root.innerHTML = state.children.map(c => { selRapor = c.id; renderRapor(); return $("#paper").outerHTML.split(' id="paper"').join(""); }).join("");
+      selRapor = keep;
+    }
+    try { window.print(); } catch (err) {}
+    toast("Di dialog cetak, pilih Simpan sebagai PDF (ukuran A4).");
+    if (act === "cetak-semua") renderRapor();
+    return;
+  }
+  if (act === "reset-edit") { const c = state.children.find(x => x.id === selRapor); if (c) { c.edit = {}; saveState(); renderRapor(); toast("Narasi kembali otomatis."); } return; }
+  if (act === "sync-simpan") {
+    const u = ($("#sy-url").value || "").trim(), k = ($("#sy-kode").value || "").trim();
+    if (u.indexOf("https://") !== 0 || !k) { toast("Isi alamat server (https://...) dan kode akses."); return; }
+    sync.url = u; sync.kode = k; saveSyncCfg(); doSync(true); return;
+  }
+  if (act === "sync-link") {
+    if (!(sync.url && sync.kode)) { toast("Simpan alamat server dan kode akses dulu."); return; }
+    const u = location.href.split("#")[0] + "#s=" + btoa(encodeURIComponent(JSON.stringify({ url: sync.url, kode: sync.kode })));
+    const ok = await copyText(u);
+    toast(ok ? "Tautan tersalin. Buka di perangkat lain; jangan dibagikan ke orang luar." : "Gagal menyalin tautan.");
+    return;
+  }
+  if (act === "sync-now") { if (!sync.url) { toast("Isi dan simpan alamat server dulu."); return; } doSync(true); return; }
+  if (act === "sync-putus") { sync = {}; saveSyncCfg(); renderAtur(); toast("Sambungan diputus. Data di perangkat ini tetap ada."); return; }
+  if (act === "salin-rapor") {
+    const c = state.children.find(x => x.id === selRapor);
+    if (!c) return;
+    const ok = await copyText(teksRapor(c));
+    toast(ok ? "Narasi tersalin. Tempel ke template Word." : "Gagal menyalin otomatis. Pilih teks rapor lalu salin manual.");
+    return;
+  }
+  if (act === "salin-data") {
+    const ok = await copyText(JSON.stringify(state));
+    const area = $("#cadangan");
+    if (!ok && area) { area.value = JSON.stringify(state); area.select(); }
+    toast(ok ? "Cadangan tersalin." : "Gagal menyalin. Teks cadangan ditampilkan di kotak; salin manual.");
+    return;
+  }
+  if (act === "pulihkan") {
+    const txt = ($("#cadangan").value || "").trim();
+    if (!txt) { toast("Tempel teks cadangan dulu."); return; }
+    confirmTwice(t, () => {
+      try {
+        const d = JSON.parse(txt);
+        if (!d || !Array.isArray(d.children)) throw new Error("format");
+        state = normalizeState(d);
+        saveState(); renderAtur(); toast("Data dipulihkan.");
+      } catch (err) { toast("Format cadangan tidak dikenali."); }
+    });
+    return;
+  }
+  if (act === "hapus-semua") {
+    confirmTwice(t, () => {
+      { const _d = {}; state.children.forEach(c => { _d[c.id] = Date.now(); }); state = normalizeState({ deleted: _d }); }
+      selNilai = null; selRapor = null; editId = null;
+      saveState(); renderAtur(); toast("Semua data dihapus.");
+    });
+    return;
+  }
+});
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.ed !== undefined) {
+    const c = state.children.find(x => x.id === selRapor), i = el.dataset.ed;
+    if (c) { c.edit = c.edit || {}; const auto = dataRapor(c)[i].paragraf; if (!el.value.trim() || el.value === auto) delete c.edit[i]; else c.edit[i] = el.value; saveState(); renderRapor(); }
+    return;
+  }
+  if (el.id === "s-bingkai") { state.settings.bingkai = el.checked; saveState(); return; }
+  if (el.id === "imp-xlsx" && el.files && el.files[0]) { importXlsx(el.files[0]); el.value = ""; return; }
+  if ((el.id === "s-logo" || el.id === "s-logo2") && el.files && el.files[0]) {
+    const img = new Image(), u = URL.createObjectURL(el.files[0]);
+    img.onload = () => {
+      const k = Math.min(1, 200 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      state.settings[el.id === "s-logo2" ? "logo2" : "logo"] = cv.toDataURL("image/png"); saveState(); URL.revokeObjectURL(u); toast("Logo tersimpan.");
+    };
+    img.src = u; return;
+  }
+  if (el.id === "f-foto" && el.files && el.files[0]) {
+    const img = new Image(), u = URL.createObjectURL(el.files[0]);
+    img.onload = () => {
+      const k = Math.min(1, 360 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      pendingFoto = cv.toDataURL("image/jpeg", 0.8); URL.revokeObjectURL(u);
+      const p = $("#foto-prev"); if (p) { p.src = pendingFoto; p.style.display = "block"; }
+    };
+    img.src = u; return;
+  }
+  if (el.id === "n-child") { selNilai = el.value; renderNilai(); return; }
+  if (el.id === "n-minggu") { filtMinggu = el.value; renderNilaiList(); return; }
+  if (el.id === "r-child") { selRapor = el.value; renderRapor(); return; }
+  if (el.id === "n-p5" || el.id === "n-catatan") {
+    const c = state.children.find(x => x.id === selNilai);
+    if (!c) return;
+    if (el.id === "n-p5") c.p5 = el.value; else c.catatan = el.value;
+    saveState(); return;
+  }
+  if (el.dataset && el.dataset.set) {
+    const k = el.dataset.set;
+    state.settings[k] = (k === "batasS" || k === "batasB") ? (parseInt(el.value, 10) || 0) : el.value;
+    saveState();
+    if (view === "rapor") renderRapor();
+  }
+});
+
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw.js").catch(() => {});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && sync.url && sync.kode && editId === null) doSync(false); });
+showBanner();
+setInterval(() => { if (!document.hidden && sync.url && sync.kode && editId === null) doSync(false); }, 60000);
+setView("anak");
+if (sync.url && sync.kode) doSync(false);
+</script>
+
+</body></html>
