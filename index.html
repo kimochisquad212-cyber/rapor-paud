@@ -330,7 +330,7 @@ table.id.xl td{padding:4.6mm 1.5mm}
 .foto img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
 .ttd1{margin-top:auto;align-self:flex-end;width:64mm;text-align:center}
 .sig{height:22mm}
-.nm{display:inline-block;min-width:80%;font-weight:700;border-top:1px solid #1c2622;padding-top:1mm}
+.nm{display:inline-block;vertical-align:bottom;min-width:80%;min-height:1.4em;font-weight:700;border-bottom:1px solid #1c2622;padding-bottom:.6mm}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;background:var(--tint);border:1px solid #cfd9d3;border-radius:2mm;padding:2.5mm 4mm;font-size:.95em}
 .pg h4{counter-increment:sec;margin:4.5mm 0 1.8mm;padding:1.2mm 3mm;background:var(--tint);border-left:1.6mm solid var(--c1);font-size:.95em;letter-spacing:.03em;break-after:avoid}
 .pg h4::before{content:counter(sec,upper-alpha) ". "}
@@ -354,11 +354,12 @@ table.pindah th{background:var(--tint)}
 table.pindah td{height:62mm}
 .ctr{text-align:center}
 .lamp{flex:1;margin-top:2mm;border:1.5px dashed #8a968f;border-radius:3mm}
-.port{display:grid;grid-template-columns:1fr 1fr;gap:5mm 6mm;margin-top:2mm}
-.port figure{margin:0;border:1px solid #c9d1cb;border-radius:2mm;overflow:hidden;background:#fff;break-inside:avoid}
-.port .pimg{height:58mm;background:#f2f4f2}
-.port .pimg img{width:100%;height:100%;object-fit:cover;display:block}
-.port figcaption{padding:1.6mm 2.4mm;font-size:.85em;line-height:1.35;color:#333;min-height:8mm}
+.port{display:flex;gap:6mm;margin-top:2mm;align-items:flex-start}
+.port .pcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5mm}
+.port figure{margin:0;box-sizing:border-box;border:1px solid #c9d1cb;border-radius:2mm;overflow:hidden;background:#fff;break-inside:avoid}
+.port .pimg{background:#f2f4f2}
+.port .pimg img{width:100%;height:100%;object-fit:contain;display:block}
+.port figcaption{padding:1.6mm 2.4mm;font-size:.85em;line-height:1.35;color:#333;min-height:8mm;overflow-wrap:anywhere}
 
 /* cetak A4 tanpa margin: tiap .pg = satu lembar */
 @page{size:A4;margin:0}
@@ -446,6 +447,30 @@ SARAN["3"] = { Sudah: "Di rumah, beri {nama} kesempatan membantu pekerjaan seder
 const BLN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function tglID(s) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ""); return m ? (+m[3]) + " " + BLN[+m[2] - 1] + " " + m[1] : (s || ""); }
 let pendingFoto = null;
+/* ---------- tata letak lampiran: bingkai mengikuti bentuk foto, foto tampil utuh ---------- */
+function fotoAr(src) {
+  return new Promise(ok => {
+    const i = new Image();
+    i.onload = () => ok(i.naturalWidth && i.naturalHeight ? Math.round(i.naturalWidth / i.naturalHeight * 1000) / 1000 : 0);
+    i.onerror = () => ok(0); i.src = src;
+  });
+}
+function tataPorto(items) {
+  const AVAIL = 234, GAP = 5, MAXW = 84, MAXH = 100, hal = [];
+  const baru = () => ({ kol: [[], []], tin: [0, 0] });
+  let cur = baru();
+  items.forEach(p => {
+    const ar = p.ar > 0 ? p.ar : 4 / 3, w = Math.min(MAXW, MAXH * ar), h = w / ar;
+    const cpl = Math.max(8, (w - 5) / 1.4), baris = Math.max(1, Math.ceil(String(p.ket || "").length / cpl * 1.1));
+    const fh = h + Math.max(8, 3.2 + baris * 4.0) + 1.5, it = { p: p, w: w, h: h };
+    const urut = [0, 1].sort((a, b) => cur.tin[a] - cur.tin[b] || a - b);
+    let k = urut.find(i => cur.tin[i] + (cur.kol[i].length ? GAP : 0) + fh <= AVAIL);
+    if (k === undefined) { hal.push(cur); cur = baru(); k = 0; }
+    cur.tin[k] += (cur.kol[k].length ? GAP : 0) + fh; cur.kol[k].push(it);
+  });
+  if (cur.kol[0].length || cur.kol[1].length) hal.push(cur);
+  return hal.map(x => x.kol.filter(c => c.length));
+}
 /* ---------- foto anak: potong otomatis 3:4, wajah di bagian atas-tengah ---------- */
 /* Pakai deteksi wajah bila browser mendukung (FaceDetector). Bila tidak, potong 3:4 yang condong ke atas
    supaya kepala dan kerudung tidak terpotong. Hasil 3:4 pas untuk kotak foto 3x4 dan lingkaran sampul. */
@@ -495,6 +520,13 @@ async function rapikanFotoLama() {
       const c = state.children.find(x => x.id === id); if (!c || c.foto !== c0.foto) continue;
       if (baru) c.foto = baru; c.fotoV = 2; n++;
     }
+    const butuh = []; state.children.forEach(c => (c.portofolio || []).forEach(p => { if (!p.ar) butuh.push([c.id, p.id]); }));
+    for (const [cid, pid] of butuh) {
+      const p0 = ((state.children.find(x => x.id === cid) || {}).portofolio || []).find(x => x.id === pid); if (!p0) continue;
+      const ar = await fotoAr(p0.foto);
+      const p = ((state.children.find(x => x.id === cid) || {}).portofolio || []).find(x => x.id === pid);
+      if (p && ar) { p.ar = ar; n++; }
+    }
     if (n) { saveState(); if (editId === null) { const y = window.scrollY; renderView(); window.scrollTo(0, y); } }
   } finally { rapikanBusy = false; }
 }
@@ -521,7 +553,6 @@ function portListHTML(c) {
     '<div class="card" style="display:flex;gap:10px;align-items:flex-start">' +
     '<img src="' + esc(p.foto) + '" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none">' +
     '<div class="grow stack" style="gap:6px">' +
-    '<input type="date" value="' + esc(p.tgl) + '" data-port="' + esc(p.id) + '" data-pf="tgl" aria-label="Tanggal foto">' +
     '<textarea data-port="' + esc(p.id) + '" data-pf="ket" placeholder="Keterangan, mis. Mewarnai gambar awan" style="min-height:60px">' + esc(p.ket) + '</textarea>' +
     '<button class="btn danger small" data-act="port-hapus" data-pid="' + esc(p.id) + '" style="align-self:flex-start">Hapus foto</button>' +
     '</div></div>').join("");
@@ -538,10 +569,11 @@ async function tambahPorto(files) {
   if (!c0) return;
   const sisa = PORT_MAX - (c0.portofolio || []).length;
   if (sisa <= 0) { toast("Sudah " + PORT_MAX + " foto. Hapus salah satu dulu."); return; }
-  const tgl = hariIni(), baru = [];
+  const baru = [];
   for (const f of files.slice(0, sisa)) {
     try {
-      baru.push({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), foto: await kecilkanFoto(f, PORT_PX, 0.7), tgl: tgl, ket: "" });
+      const fd = await kecilkanFoto(f, PORT_PX, 0.7);
+      baru.push({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), foto: fd, ar: await fotoAr(fd), ket: "" });
     } catch (e) {}
   }
   const c = state.children.find(x => x.id === id);
@@ -1126,17 +1158,16 @@ function paperHTML(c) {
     '<div><div class="role">Mengetahui,<br>Kepala sekolah,</div><div class="sig"></div><span class="nm">' + esc(st.kepala) + '</span></div></div>');
 
   /* 6. Lampiran */
-  const portFoto = c.portofolio || [], halLampiran = Math.ceil(portFoto.length / PORT_PER_HAL);
+  const portFoto = c.portofolio || [], halPorto = tataPorto(portFoto), halLampiran = halPorto.length;
   const lampHal = !portFoto.length
     ? [page('<h3 class="jud">LAMPIRAN PORTOFOLIO</h3><p class="muted2">Hasil karya dan dokumentasi kegiatan ' + esc(n) + ' selama semester ini.</p><div class="lamp"></div>')]
-    : Array.from({ length: halLampiran }, (_, gi) => {
-        const grup = portFoto.slice(gi * PORT_PER_HAL, (gi + 1) * PORT_PER_HAL);
-        return page('<h3 class="jud">LAMPIRAN PORTOFOLIO' + (halLampiran > 1 ? ' (' + (gi + 1) + '/' + halLampiran + ')' : '') + '</h3>' +
+    : halPorto.map((kols, gi) =>
+        page('<h3 class="jud">LAMPIRAN PORTOFOLIO' + (halLampiran > 1 ? ' (' + (gi + 1) + '/' + halLampiran + ')' : '') + '</h3>' +
           '<p class="muted2">Hasil karya dan dokumentasi kegiatan ' + esc(n) + ' selama semester ini.</p>' +
-          '<div class="port">' + grup.map(p => '<figure><div class="pimg"><img src="' + esc(p.foto) + '" alt=""></div>' +
-          '<figcaption>' + [p.tgl ? tglID(p.tgl) : "", p.ket || ""].filter(Boolean).map(s => esc(s)).join(" · ") + '</figcaption></figure>').join("") +
-          '</div>');
-      });
+          '<div class="port">' + kols.map(kol => '<div class="pcol">' + kol.map(it =>
+            '<figure style="width:' + it.w.toFixed(1) + 'mm"><div class="pimg" style="height:' + it.h.toFixed(1) + 'mm"><img src="' + esc(it.p.foto) + '" alt=""></div>' +
+            '<figcaption>' + esc(it.p.ket || "") + '</figcaption></figure>').join("") + '</div>').join("") +
+          '</div>'));
 
   /* 7. Keterangan pindah */
   const tb = (jud, ket, kolom3) => '<h4 class="plain">' + jud + '</h4><p class="muted2">' + ket + '</p><table class="pindah"><colgroup><col style="width:16%"><col style="width:24%"><col style="width:28%"><col style="width:32%"></colgroup><tr><th>Tanggal</th><th>' + kolom3[0] + '</th><th>' + kolom3[1] + '</th><th>Tanda tangan Kepala TK, stempel dan tanda tangan orang tua</th></tr><tr><td></td><td></td><td></td><td class="ctr"><br>Kepala TK,<br><br><br>( ................ )<br><br>Orang tua / wali<br><br><br>( ................ )</td></tr></table>';
