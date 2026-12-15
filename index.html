@@ -305,7 +305,7 @@ header.top h1,header.top p{color:var(--accent-fg)}
 .cv-pill{display:inline-block;background:var(--c1);color:#fff;padding:.45em 1.7em;border-radius:99px;font-size:1.05em;font-weight:700;letter-spacing:.05em}
 .cv-card{width:132mm;box-sizing:border-box;border:1.5px solid var(--c1);border-radius:6mm;background:var(--tint);padding:6mm 8mm;display:flex;flex-direction:column;align-items:center;gap:1.4mm;box-shadow:0 0 0 1.5mm #fff,0 0 0 2.5mm var(--c3)}
 .cv-av{width:36mm;height:36mm;border-radius:50%;overflow:hidden;border:1.2mm solid var(--c1);box-shadow:0 0 0 1.2mm #fff,0 0 0 1.9mm var(--c3);background:var(--c1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.4em;font-weight:700;margin-bottom:2mm}
-.cv-av img{width:100%;height:100%;object-fit:cover;display:block}
+.cv-av img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;display:block}
 .cv-lbl{font-size:.82em;letter-spacing:.14em;color:#555}
 .cv-nama{font-size:1.6em;font-weight:700;line-height:1.2;text-transform:uppercase}
 .cv-meta{font-size:.98em;color:#333}
@@ -327,7 +327,7 @@ table.id.xl td{padding:4.6mm 1.5mm}
 .diri{display:flex;gap:6mm;align-items:flex-start}
 .diri table{flex:1}
 .foto{width:30mm;height:40mm;flex:none;border:1px solid #888;display:flex;align-items:center;justify-content:center;color:#889;font-size:.85em;overflow:hidden;margin-top:2mm}
-.foto img{width:100%;height:100%;object-fit:cover}
+.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
 .ttd1{margin-top:auto;align-self:flex-end;width:64mm;text-align:center}
 .sig{height:22mm}
 .nm{display:inline-block;min-width:80%;font-weight:700;border-top:1px solid #1c2622;padding-top:1mm}
@@ -446,6 +446,59 @@ SARAN["3"] = { Sudah: "Di rumah, beri {nama} kesempatan membantu pekerjaan seder
 const BLN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function tglID(s) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ""); return m ? (+m[3]) + " " + BLN[+m[2] - 1] + " " + m[1] : (s || ""); }
 let pendingFoto = null;
+/* ---------- foto anak: potong otomatis 3:4, wajah di bagian atas-tengah ---------- */
+/* Pakai deteksi wajah bila browser mendukung (FaceDetector). Bila tidak, potong 3:4 yang condong ke atas
+   supaya kepala dan kerudung tidak terpotong. Hasil 3:4 pas untuk kotak foto 3x4 dan lingkaran sampul. */
+async function potongFoto(img, lebarMaks) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  let cx = W / 2, cy = null, fw = 0;
+  try {
+    if ("FaceDetector" in window) {
+      const fs = await new FaceDetector({ fastMode: true, maxDetectedFaces: 5 }).detect(img);
+      if (fs && fs.length) {
+        const b = fs.map(f => f.boundingBox).sort((p, q) => q.width * q.height - p.width * p.height)[0];
+        if (b.width > W * 0.08) { cx = b.x + b.width / 2; cy = b.y + b.height / 2; fw = b.width; }
+      }
+    }
+  } catch (e) {}
+  let cw, ch;
+  if (fw) { cw = fw * 2.6; ch = cw * 4 / 3; }
+  else if (W / H > 0.75) { ch = H; cw = H * 0.75; }
+  else { cw = W; ch = W * 4 / 3; }
+  if (ch > H) { ch = H; cw = ch * 0.75; }
+  if (cw > W) { cw = W; ch = cw * 4 / 3; }
+  const x0 = Math.min(Math.max(cx - cw / 2, 0), W - cw);
+  const y0 = Math.min(Math.max(cy != null ? cy - ch * 0.4 : (H - ch) * 0.15, 0), H - ch);
+  const ow = Math.round(Math.min(lebarMaks, cw)), oh = Math.round(ow * 4 / 3), cv = document.createElement("canvas");
+  cv.width = ow; cv.height = oh;
+  const g = cv.getContext("2d"); g.imageSmoothingQuality = "high";
+  g.drawImage(img, x0, y0, cw, ch, 0, 0, ow, oh);
+  return cv.toDataURL("image/jpeg", 0.85);
+}
+function potongFotoSrc(src, lebarMaks) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => potongFoto(img, lebarMaks).then(ok, no);
+    img.onerror = () => no(new Error("gambar"));
+    img.src = src;
+  });
+}
+/* Foto yang sudah tersimpan sebelum versi ini dirapikan sekali saja (ditandai fotoV = 2) */
+let rapikanBusy = false;
+async function rapikanFotoLama() {
+  if (rapikanBusy) return; rapikanBusy = true;
+  try {
+    const ids = state.children.filter(c => c.foto && c.fotoV !== 2).map(c => c.id); let n = 0;
+    for (const id of ids) {
+      const c0 = state.children.find(x => x.id === id); if (!c0) continue;
+      let baru = null; try { baru = await potongFotoSrc(c0.foto, 360); } catch (e) {}
+      const c = state.children.find(x => x.id === id); if (!c || c.foto !== c0.foto) continue;
+      if (baru) c.foto = baru; c.fotoV = 2; n++;
+    }
+    if (n) { saveState(); if (editId === null) { const y = window.scrollY; renderView(); window.scrollTo(0, y); } }
+  } finally { rapikanBusy = false; }
+}
+
 /* ---------- portofolio: foto karya per anak ---------- */
 const PORT_MAX = 12, PORT_PX = 720, PORT_PER_HAL = 6;
 function kecilkanFoto(file, maks, kualitas) {
@@ -729,6 +782,7 @@ async function doSync(manual) {
     setSyncStatus("Tersinkron " + new Date().toLocaleTimeString("id-ID") + " (" + state.children.length + " anak).");
     if (before !== after && editId === null) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
     if (manual) toast("Sinkronisasi berhasil.");
+    rapikanFotoLama();
   } catch (e) {
     setSyncStatus("Gagal: " + (e.message || "tidak bisa terhubung") + ". Data tetap aman di perangkat ini.");
     if (manual) toast("Sinkronisasi gagal. Periksa alamat server, kode akses, dan internet.");
@@ -920,6 +974,7 @@ function simpanAnak() {
     sakit: parseInt(v("f-sakit"), 10) || 0, izin: parseInt(v("f-izin"), 10) || 0, alpa: parseInt(v("f-alpa"), 10) || 0,
     gizi: v("f-gizi"), statTB: v("f-stattb"), p5: $("#f-p5").value, catatan: $("#f-catatan").value
   };
+  if (pendingFoto !== null) data.fotoV = 2;
   if (editId === "new") {
     const c = newChild(); Object.assign(c, data); state.children.push(c);
     selNilai = c.id;
@@ -1366,13 +1421,12 @@ document.addEventListener("change", e => {
   }
   if (el.id === "f-foto" && el.files && el.files[0]) {
     const img = new Image(), u = URL.createObjectURL(el.files[0]);
-    img.onload = () => {
-      const k = Math.min(1, 360 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
-      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-      pendingFoto = cv.toDataURL("image/jpeg", 0.8); URL.revokeObjectURL(u);
+    img.onload = async () => {
+      try { pendingFoto = await potongFoto(img, 360); } catch (e) { toast("Foto tidak bisa dibaca. Coba foto lain."); URL.revokeObjectURL(u); return; }
+      URL.revokeObjectURL(u);
       const p = $("#foto-prev"); if (p) { p.src = pendingFoto; p.style.display = "block"; }
     };
+    img.onerror = () => { URL.revokeObjectURL(u); toast("Foto tidak bisa dibaca. Coba foto lain."); };
     img.src = u; return;
   }
   if (el.id === "n-child") { selNilai = el.value; renderNilai(); return; }
@@ -1398,6 +1452,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && sy
 showBanner();
 setInterval(() => { if (!document.hidden && sync.url && sync.kode && editId === null) doSync(false); }, 60000);
 setView("anak");
+rapikanFotoLama();
 if (sync.url && sync.kode) doSync(false);
 </script>
 
